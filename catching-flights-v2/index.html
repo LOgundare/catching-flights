@@ -627,9 +627,97 @@ textarea.journal { min-height: 140px; font-size: 16px; line-height: 1.6; }
 [data-skin="midnight"] .meicon { border-radius: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
+<style id="cf-v3-style">
+/* Catching Flights V3: floating navigation and editorial travel surfaces */
+.app{display:block!important;min-height:100vh}
+.rail,.tabbar{display:none!important}
+main{max-width:1180px;padding:80px max(18px,env(safe-area-inset-right)) 70px max(18px,env(safe-area-inset-left))}
+@media(min-width:900px){main{padding:88px 44px 70px}}
+.cf-topbar{position:fixed;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;z-index:31;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.cf-topbar>*{pointer-events:auto}
+.cf-menu-toggle{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 16px;border:1px solid var(--surface-border);border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);backdrop-filter:blur(22px);cursor:pointer;font-size:14px;font-weight:700}
+.cf-menu-toggle svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+.cf-topbrand{padding:10px 16px;border-radius:999px;background:var(--surface);border:1px solid var(--surface-border);backdrop-filter:blur(18px);font-family:var(--display);font-style:italic;font-size:18px;box-shadow:var(--shadow-sm)}
+.cf-drawer-scrim{position:fixed;inset:0;z-index:48;background:rgba(11,15,31,.56);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.cf-drawer{position:fixed;top:0;bottom:0;left:0;z-index:49;width:min(345px,88vw);overflow:auto;padding:calc(30px + env(safe-area-inset-top)) 20px 28px;background:var(--page-bg);border-right:1px solid var(--surface-border);box-shadow:22px 0 70px rgba(0,0,0,.22);transform:translateX(-105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+body.cf-menu-open .cf-drawer-scrim{opacity:1;visibility:visible}
+body.cf-menu-open .cf-drawer{transform:translateX(0);visibility:visible}
+body.cf-menu-open{overflow:hidden}
+.cf-drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.cf-drawer-header strong{font-family:var(--display);font-size:27px;font-weight:400}
+.cf-close{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:25px}
+.cf-drawer-links{display:grid;gap:7px}
+.cf-drawer-links .navbtn{display:flex;flex-direction:row;justify-content:flex-start;gap:15px;padding:14px 15px;min-height:52px;border-radius:16px;font-size:16px;color:var(--ink)}
+.cf-drawer-links .navbtn[aria-current=page]{background:var(--surface-2);color:var(--accent)}
+.cf-drawer-links .navbtn::after{display:none}
+.cf-drawer-footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+[data-skin=midnight]{--page-bg:#101529;--page-wash:linear-gradient(155deg,#101529,#181a32 60%,#1b2038);--surface:rgba(34,39,65,.88);--surface-2:#30334f;--surface-border:rgba(191,184,232,.16);--ink:#f8f3f0;--muted:#c1bdd1;--line:rgba(191,184,232,.2);--accent:#d3b5fa;--accent-2:#ead3ad;--on-accent:#19162a;--grad:linear-gradient(120deg,#d3b5fa,#e7b9c8,#ead3ad);--field:#252a45;--tab-bg:#191d35;--r:24px;--r-sm:15px;--shadow:0 18px 48px rgba(4,7,20,.28);--shadow-sm:0 8px 25px rgba(4,7,20,.18);--land:#313751;--sea:#171c34;--visited:#c1a4ef;--chip-bg:#292e48}
+[data-skin=midnight] .btn,[data-skin=midnight] .chip,[data-skin=midnight] .search,[data-skin=midnight] .sheet,[data-skin=midnight] .meicon,[data-skin=midnight] .photo{border-radius:var(--r-sm);letter-spacing:normal;text-transform:none}
+[data-skin=midnight] .pcard::after{display:none}
+[data-skin=midnight] .pcard img{filter:none}
+[data-skin=midnight] .hero::after{display:none}
+.cf-home-hero{position:relative;isolation:isolate;min-height:clamp(310px,45vw,490px);overflow:hidden;border-radius:30px;padding:36px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(135deg,#bba5d9,#f1b6a9);color:white;box-shadow:var(--shadow)}
+.cf-home-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.cf-home-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(13,17,35,.1) 10%,rgba(13,17,35,.72) 100%)}
+.cf-home-hero .eyebrow{color:#fff;letter-spacing:.2em}
+.cf-home-hero h1{font-size:clamp(46px,8vw,88px);line-height:1.02;margin:14px 0}
+.cf-home-hero p{margin:0;max-width:500px;color:#fff;font-size:16px}
+.cf-home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.cf-home-stat{padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--surface-border);box-shadow:var(--shadow-sm)}
+.cf-home-stat strong{display:block;font-family:var(--display);font-size:clamp(29px,5vw,48px);font-weight:400;line-height:1.1}
+.cf-home-stat span{display:block;margin-top:6px;color:var(--muted);font-size:13px}
+.pcard{transition:transform .3s ease,box-shadow .3s ease}
+@media(hover:hover){.pcard:hover{transform:translateY(-5px);box-shadow:var(--shadow)}}
+@media(max-width:540px){.cf-home-hero{min-height:360px;padding:24px;border-radius:24px}.cf-home-stats{gap:8px}.cf-home-stat{padding:13px 10px;border-radius:15px}.cf-home-stat span{font-size:11px}.cf-topbrand{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.cf-drawer,.cf-drawer-scrim,.pcard{transition:none!important}}
+</style>
 <style id="cf-v2-style">.cf-passport-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.cf-passport-card{padding:16px;display:grid;gap:12px}.cf-passport-card input{width:100%;margin-top:7px}.cf-expiry-alert{color:var(--warn);font-weight:600}.cf-photo-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cf-photo-option{padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:transparent}.cf-photo-option.selected{border-color:var(--accent)}.cf-photo-option img{width:100%;height:90px;object-fit:cover;display:block}</style>
+
+<style id="cf-v4-editorial">
+/* V4: cinematic travel editorial. The application and data bindings remain unchanged. */
+:root,[data-skin="sunset"]{--page-bg:#f5f0e9;--page-wash:linear-gradient(155deg,#faf5ef 0%,#f2e8e4 55%,#e9e6ef 100%);--surface:rgba(255,253,249,.82);--surface-2:#eee8e4;--surface-border:rgba(127,99,103,.14);--ink:#312a32;--muted:#81737b;--accent:#946479;--accent-2:#715d83;--line:#e5dcd9;--grad:linear-gradient(120deg,#a87885,#c5a1ad,#9e91ae);--r:23px;--r-sm:15px;--shadow:0 24px 70px rgba(68,48,70,.10);--shadow-sm:0 8px 26px rgba(68,48,70,.055)}
+[data-skin="midnight"]{--page-bg:#0c1221;--page-wash:radial-gradient(ellipse at 80% 5%,#24233d 0%,#0c1221 57%,#101523 100%);--surface:rgba(29,34,53,.9);--surface-2:#282d45;--surface-border:rgba(222,199,204,.13);--ink:#f7f0e9;--muted:#b7acb9;--accent:#dfb7c9;--accent-2:#d7c1a1;--line:rgba(223,194,208,.16);--grad:linear-gradient(120deg,#cba9c9,#ead5b4);--r:23px;--r-sm:15px;--shadow:0 24px 70px rgba(0,0,0,.25);--shadow-sm:0 8px 26px rgba(0,0,0,.12)}
+body{letter-spacing:.005em}
+main{max-width:1390px!important;padding-top:100px!important}
+.cf-topbar{top:calc(20px + env(safe-area-inset-top));left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px)}
+.cf-menu-toggle{min-height:49px;padding:10px 19px;background:color-mix(in srgb,var(--surface) 83%,transparent);border:1px solid var(--surface-border);font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:600;box-shadow:0 12px 40px rgba(25,20,35,.1);transition:transform .3s,background .3s}
+.cf-menu-toggle:hover{transform:translateY(-2px)}
+.cf-topbrand{font-size:clamp(17px,2vw,23px);background:transparent;border:0;box-shadow:none;letter-spacing:-.025em;font-style:normal}
+.cf-topbrand em,.cf-drawer-header em{font-weight:400;color:var(--accent);font-family:var(--display)}
+.cf-topbrand>span{font-size:12px;color:var(--accent);vertical-align:top}
+.cf-drawer{width:min(390px,90vw);padding:calc(42px + env(safe-area-inset-top)) 30px 35px;background:color-mix(in srgb,var(--page-bg) 94%,transparent);backdrop-filter:blur(30px);border-right:1px solid var(--surface-border);box-shadow:30px 0 100px rgba(15,14,25,.25)}
+.cf-drawer-header{margin-bottom:50px}.cf-drawer-header strong{font-size:31px;line-height:1.1}
+.cf-drawer-links{gap:4px}.cf-drawer-links .navbtn{font-size:19px;font-family:var(--display);font-weight:400;border-bottom:1px solid var(--line);border-radius:0;min-height:61px;transition:padding .25s,color .25s,background .25s}.cf-drawer-links .navbtn:hover{padding-left:23px;background:var(--surface-2)}
+.cf-drawer-links .navbtn svg{width:19px;height:19px}.cf-drawer-links .navbtn[aria-current=page]{background:transparent;color:var(--accent)}
+.cf-drawer-footer{line-height:2}.cf-drawer-footer>span{color:var(--accent)}.cf-drawer-footer small{font-size:9px;letter-spacing:.19em}
+.cf-v4-hero{min-height:clamp(520px,65vw,720px);padding:clamp(28px,5.2vw,74px);border-radius:10px 90px 10px 10px;box-shadow:0 30px 70px rgba(37,30,44,.16);background:#404454;justify-content:flex-end}
+.cf-v4-hero img{animation:cf-v4-zoom 16s ease-out both;filter:saturate(.82) contrast(1.03)}
+.cf-v4-hero::before{background:linear-gradient(90deg,rgba(13,23,39,.68) 0%,rgba(17,24,38,.35) 55%,rgba(17,24,38,.04) 100%),linear-gradient(0deg,rgba(16,21,32,.50),transparent 70%)}
+.cf-v4-hero .eyebrow{font-size:11px;letter-spacing:.24em;font-family:Arial,sans-serif;font-weight:500;animation:cf-v4-rise .7s .1s both}
+.cf-v4-hero h1{font-size:clamp(70px,11vw,158px);letter-spacing:-.055em;line-height:.86;margin:23px 0 30px;max-width:980px;font-weight:400;animation:cf-v4-rise .9s .2s both;text-shadow:0 3px 30px rgba(0,0,0,.1)}
+.cf-v4-hero h1 em{font-weight:400;color:#f2d6d2}
+.cf-v4-hero p{max-width:490px;font-size:clamp(15px,1.6vw,19px);line-height:1.65;color:#fff8f2;animation:cf-v4-rise .9s .35s both}
+.cf-v4-edition{position:absolute;right:clamp(24px,4vw,60px);top:clamp(26px,4vw,54px);font:10px Arial,sans-serif;letter-spacing:.21em;color:#fff;text-align:right}.cf-v4-edition span{margin:0 10px}
+.cf-v4-explore{display:inline-flex;align-items:center;justify-content:space-between;gap:25px;align-self:flex-start;padding:14px 21px;margin-top:30px;border:1px solid rgba(255,255,255,.65);color:white;text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-family:Arial,sans-serif;transition:background .3s,color .3s,transform .3s;animation:cf-v4-rise .9s .5s both}
+.cf-v4-explore:hover{background:#fff;color:#242235;transform:translateY(-3px)}.cf-v4-explore span{font-size:20px}
+.cf-v4-stats-label{display:flex;justify-content:space-between;margin:38px 4px 12px;font:10px Arial,sans-serif;letter-spacing:.19em;color:var(--muted)}
+.cf-home-stats{gap:0;margin:0 0 42px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cf-home-stat{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;padding:26px 32px 28px;position:relative;transition:background .3s}.cf-home-stat:last-child{border-right:0}.cf-home-stat:hover{background:var(--surface)}
+.cf-home-stat strong{font-size:clamp(47px,6vw,82px);line-height:1;letter-spacing:-.04em;font-weight:400;color:var(--ink)}
+.cf-home-stat span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-top:12px;font-family:Arial,sans-serif}
+.section{margin-top:55px}.section>.row-between{margin-bottom:23px}.section h2{font-size:clamp(30px,4vw,51px);letter-spacing:-.03em}.cf-v4-flourish{font-size:.55em;color:var(--accent);vertical-align:top}
+.pcard{border-radius:8px 36px 8px 8px;box-shadow:0 12px 38px rgba(25,22,35,.13);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}.pcard:hover{transform:translateY(-9px);box-shadow:0 24px 55px rgba(25,22,35,.2)}.pcard img{transition:transform .9s cubic-bezier(.2,.8,.2,1)}.pcard:hover img{transform:scale(1.08)}.pcard .name{font-size:clamp(27px,3vw,40px)}
+.panel{border-radius:18px}.panel.raised{padding:clamp(22px,3vw,38px);background:var(--surface)}.btn.primary{border-radius:999px}
+@keyframes cf-v4-zoom{from{transform:scale(1.1)}to{transform:scale(1)}}
+@keyframes cf-v4-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){main{padding-top:87px!important}.cf-topbar{top:calc(13px + env(safe-area-inset-top))}.cf-topbrand{font-size:16px}.cf-v4-hero{min-height:540px;border-radius:8px 45px 8px 8px;padding:27px}.cf-v4-hero h1{font-size:clamp(60px,13vw,90px);margin:24px 0}.cf-v4-hero p{font-size:15px}.cf-v4-edition{font-size:8px;top:27px;right:24px}.cf-v4-stats-label{font-size:8px;letter-spacing:.1em}.cf-home-stat{padding:20px 10px}.cf-home-stat strong{font-size:clamp(38px,9vw,60px)}.cf-home-stat span{font-size:9px;letter-spacing:0}.section h2{font-size:33px}}
+@media(prefers-reduced-motion:reduce){.cf-v4-hero img,.cf-v4-hero .eyebrow,.cf-v4-hero h1,.cf-v4-hero p,.cf-v4-explore{animation:none!important}.pcard,.pcard img,.cf-menu-toggle{transition:none!important}}
+</style>
 </head>
 <body>
+<header class="cf-topbar"><button type="button" class="cf-menu-toggle" id="cf-menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="cf-drawer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><span class="cf-topbrand">Catching <em>Flights.</em> <span>✦</span></span></header>
+<div class="cf-drawer-scrim" id="cf-drawer-scrim" aria-hidden="true"></div>
+<aside class="cf-drawer" id="cf-drawer" aria-label="Main navigation" aria-hidden="true" inert><div class="cf-drawer-header"><strong>Catching <em>Flights.</em></strong><button class="cf-close" type="button" id="cf-menu-close" aria-label="Close navigation">×</button></div><nav class="cf-drawer-links" id="cf-drawer-links" aria-label="Sections"></nav><div class="cf-drawer-footer"><span>✧</span> Collect moments. Chase horizons.<br><small>THE WORLD IS YOURS TO DISCOVER</small></div></aside>
 <div class="app">
   <nav class="rail" aria-label="Sections" id="rail"></nav>
   <main id="main"><div class="skeleton"></div></main>
@@ -846,16 +934,29 @@ function renderNav() {
   const btns = NAV.map(([k, l]) => `<a class="navbtn" href="#${k}" ${cur === k ? 'aria-current="page"' : ""}>${icon(k)}<span>${l}</span></a>`).join("");
   $("#tabbar").innerHTML = btns;
   $("#rail").innerHTML = `<div class="brand">Catching Flights</div>${btns}`;
+  $("#cf-drawer-links").innerHTML = VIEWS.map(([k,l]) => `<a class="navbtn" href="#${k}" ${UI.view === k ? 'aria-current="page"' : ""}>${icon(k)}<span>${l}</span></a>`).join("");
 }
 function route() {
   let h = location.hash.replace("#", "");
   if (h === "map") { UI.memTab = "map"; h = "memories"; }
   UI.view = VIEWS.some(([k]) => k === h) ? h : "home";
   if (UI.view !== "trips") UI.tripId = null;
+  closeCFMenu();
   render();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
+
+
+/* V3 accessible slide-in navigation */
+const cfMenuToggle = $("#cf-menu-toggle"), cfDrawer = $("#cf-drawer");
+function openCFMenu(){document.body.classList.add("cf-menu-open");cfMenuToggle.setAttribute("aria-expanded","true");cfDrawer.removeAttribute("inert");cfDrawer.setAttribute("aria-hidden","false");$("#cf-menu-close").focus();}
+function closeCFMenu(){const wasOpen=document.body.classList.contains("cf-menu-open");document.body.classList.remove("cf-menu-open");cfMenuToggle.setAttribute("aria-expanded","false");cfDrawer.setAttribute("aria-hidden","true");cfDrawer.setAttribute("inert","");if(wasOpen)cfMenuToggle.focus();}
+cfMenuToggle.addEventListener("click",()=>document.body.classList.contains("cf-menu-open")?closeCFMenu():openCFMenu());
+$("#cf-menu-close").addEventListener("click",closeCFMenu);
+$("#cf-drawer-scrim").addEventListener("click",closeCFMenu);
+$("#cf-drawer-links").addEventListener("click",e=>{if(e.target.closest("a"))closeCFMenu();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCFMenu();if(e.key==="Tab"&&document.body.classList.contains("cf-menu-open")){const focusable=[...cfDrawer.querySelectorAll('button,a[href]')];const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
 /* ---------- skins ---------- */
 const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -897,7 +998,7 @@ const SKINS = [
   ["sunset", "Sunset", "Soft sky colours: peach, pink, lavender and powder blue"],
   ["daylight", "Daylight", "Clean white and photo-first"],
   ["golden", "Golden Hour", "Dreamy gradients and frosted glass"],
-  ["midnight", "Midnight", "Black and champagne gold"]
+  ["midnight", "Midnight Travel", "Deep navy, lavender and warm champagne"]
 ];
 function sceneSrc(seed) {
   const h = hueOf(seed || "x");
@@ -970,12 +1071,16 @@ V.home = function () {
     tripHtml = `<div class="panel trip-row"><div class="thumb" style="background:var(--grad)"></div><div class="grow"><div class="eyebrow">Next trip</div><div class="muted small">No dates yet. Turn a dream into a plan.</div></div><a class="btn sm" href="#trips">Plan</a></div>`;
   }
   return `
-  <section class="hero">
-    <div class="hero-top"><span>${esc(hello)}${S.prefs.name ? ", " + esc(S.prefs.name) : ""}</span>
-      <div class="hero-tools"><button class="round" data-act="skins" aria-label="Change theme">${icon("palette")}</button></div></div>
-    <h1>Where to next?</h1>
+  <section class="cf-home-hero cf-v4-hero">
+    <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=2200&q=85" alt="Whitewashed Mediterranean buildings overlooking the sea" loading="eager">
+    <span class="cf-v4-edition">THE PERSONAL ATLAS <span>✦</span> VOL. 01</span>
+    <div class="eyebrow">${esc(hello)}${S.prefs.name ? ", " + esc(S.prefs.name) : ""} · Your travel journal</div>
+    <h1>The world<br><em>is yours.</em></h1>
+    <p>For the places that call your name, the moments worth keeping, and every beautiful somewhere in between.</p>
+    <a class="cf-v4-explore" href="#dreams">Explore your dreams <span aria-hidden="true">↗</span></a>
   </section>
-  <div class="lift">
+  <div class="cf-v4-stats-label"><span>YOUR JOURNEY, IN NUMBERS</span><span>01 / THE STORY SO FAR</span></div><div class="cf-home-stats" aria-label="Your travel overview"><div class="cf-home-stat"><strong class="num">${countries.size}</strong><span>Countries visited</span></div><div class="cf-home-stat"><strong class="num">${dreams.length}</strong><span>Dream destinations</span></div><div class="cf-home-stat"><strong class="num">${S.trips.items.length}</strong><span>Trips planned</span></div></div>
+  <div>
     <div class="panel raised">
       <div class="row-between" style="align-items:flex-end">
         <div><div class="eyebrow">${esc(f.goalName || "Travel fund")}</div><div class="big num">${fmt(saved)}</div></div>
@@ -987,7 +1092,7 @@ V.home = function () {
   </div>
   ${(() => { const w = docWarnings(); return w.length ? `<a class="panel docwarn" href="#passport">${w.map((x) => `<div>${esc(x)}</div>`).join("")}</a>` : ""; })()}
   <div class="section">
-    <div class="row-between"><h2>Closest within reach</h2><a class="link" href="#dreams">See all</a></div>
+    <div class="row-between"><h2>Places calling your name <span class="cf-v4-flourish">✳</span></h2><a class="link" href="#dreams">See all</a></div>
     ${ranked.length ? `<div class="carousel">${ranked.map(({ p }) => placeCard(p)).join("")}</div>` : emptyDreams()}
   </div>
   ${tripHtml}
