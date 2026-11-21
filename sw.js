@@ -1,5 +1,5 @@
 // Catching Flights PWA: keep the app shell available offline without caching private API data.
-const CACHE = 'cf-v41-pwa-profilefix';
+const CACHE = 'cf-v433-reviewed';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

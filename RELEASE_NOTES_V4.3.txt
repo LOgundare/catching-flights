@@ -1,0 +1,23 @@
+Catching Flights V4.3 - Postcards reliability fixes
+
+Based on the user-supplied V4.2 archive. Preserves the existing design, backend integration, and Netlify configuration.
+
+Changes:
+- Refresh postcard photo signed URLs before expiry while Postcards remains open.
+- Load existing postcard likes with the feed.
+- Add a Load older postcards button in batches of 80.
+- Show a persistent in-app warning if photo cleanup fails after a publish or deletion.
+- Bump the service-worker cache name to cf-v43 so clients can refresh the app shell.
+
+Checks: JavaScript syntax checked with Node.js. No live Supabase or browser end-to-end testing was possible. Do not re-run SETUP_SUPABASE.sql without comparing it with your existing database.
+
+Deploy the ZIP contents at the repository root, preserving folders. Netlify build publish directory should resolve to the repository root, as set in netlify.toml.
+
+V4.3.1 (review fixes):
+- Postcard photo links now renew a minute before they expire, instead of re-rendering the feed every second near expiry.
+- The renewal waits if you are typing a comment, so your text is not wiped.
+- Service-worker cache name cf-v431.
+
+V4.3.2:
+- Replaced the arrow character on "Explore your dreams" with a drawn icon so iPhone and iPad don't show it as an emoji.
+- Service-worker cache name cf-v432.

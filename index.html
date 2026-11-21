@@ -1098,7 +1098,7 @@ V.home = function () {
     <div class="eyebrow">${esc(hello)}${S.prefs.name ? ", " + esc(S.prefs.name) : ""} · Your travel journal</div>
     <h1>The world<br><em>is yours.</em></h1>
     <p>For the places that call your name, the moments worth keeping, and every beautiful somewhere in between.</p>
-    <a class="cf-v4-explore" href="#dreams">Explore your dreams <span aria-hidden="true">↗</span></a>
+    <a class="cf-v4-explore" href="#dreams">Explore your dreams <span aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.12em"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </section>
   <div class="cf-v4-stats-label"><span>YOUR JOURNEY, IN NUMBERS</span><span>01 / THE STORY SO FAR</span></div><div class="cf-home-stats" aria-label="Your travel overview"><div class="cf-home-stat"><strong class="num">${countries.size}</strong><span>Countries visited</span></div><div class="cf-home-stat"><strong class="num">${dreams.length}</strong><span>Dream destinations</span></div><div class="cf-home-stat"><strong class="num">${S.trips.items.length}</strong><span>Trips planned</span></div></div>
   <div>
@@ -1113,7 +1113,7 @@ V.home = function () {
   </div>
   ${(() => { const w = docWarnings(); return w.length ? `<a class="panel docwarn" href="#passport">${w.map((x) => `<div>${esc(x)}</div>`).join("")}</a>` : ""; })()}
   <div class="section">
-    <div class="row-between"><h2>Places calling your name <span class="cf-v4-flourish">✳</span></h2><a class="link" href="#dreams">See all</a></div>
+    <div class="row-between"><h2>Places calling your name</h2><a class="link" href="#dreams">See all</a></div>
     ${ranked.length ? `<div class="carousel">${ranked.map(({ p }) => placeCard(p)).join("")}</div>` : emptyDreams()}
   </div>
   ${tripHtml}
@@ -2738,7 +2738,7 @@ document.addEventListener("submit", async (e) => {
 function alertIn(form, msg) { let p = form.querySelector(".form-err"); if (!p) { p = document.createElement("p"); p.className = "form-err small"; p.style.color = "var(--warn)"; form.appendChild(p); } p.textContent = msg; }
 
 /* ---------- Catching Flights social: Supabase, no legacy Claude sharing ---------- */
-const SS = { tab: 'explore', friendTab: 'discover', feed: [], friends: [], people: {}, results: [], query: '', profile: null, busy: false, loading: false, loaded: false, error: '', images: {}, comments: {}, commentOpen: null, mine: null, pendingProfile: null, profileRequest: 0 };
+const SS = { tab: 'explore', friendTab: 'discover', feed: [], friends: [], people: {}, results: [], query: '', profile: null, busy: false, loading: false, loaded: false, error: '', images: {}, comments: {}, commentOpen: null, mine: null, pendingProfile: null, profileRequest: 0, feedLimit: 80, hasMore: false, imageRefreshTimer: null, notice: '' };
 const sbSocial = () => window.CFSupabase;
 const mySocialId = () => sync.uid;
 const socialName = (id) => { const p = SS.people[id]; return (p && (p.display_name || p.username)) || 'Traveler'; };
@@ -2749,15 +2749,32 @@ const socialErr = e => { SS.error = (e && e.message) || String(e); render(); };
 async function socialProfiles(ids) {
   ids = [...new Set(ids.filter(Boolean))].filter(id => !SS.people[id]);
   if (!ids.length) return;
-  const { data, error } = await sbSocial().rpc('cf_social_profiles',{ids});
-  if (error) throw error;
-  (data || []).forEach(p => SS.people[p.id] = p);
+  // The RPC deliberately caps requests at 100 IDs; batch larger feeds.
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await sbSocial().rpc('cf_social_profiles',{ids:ids.slice(i, i + 100)});
+    if (error) throw error;
+    (data || []).forEach(p => SS.people[p.id] = p);
+  }
 }
 async function socialSignedImages(rows) {
-  const paths = [...new Set(rows.map(p => p.image_path).filter(x => x && !SS.images[x]))];
-  if (!paths.length) return;
-  const { data } = await sbSocial().storage.from('postcards').createSignedUrls(paths, 600);
-  (data || []).forEach(x => { if (x.signedUrl) SS.images[x.path] = { url: x.signedUrl, until: Date.now()+540000 }; });
+  const paths = [...new Set(rows.map(p => p.image_path).filter(x => x && (!SS.images[x] || SS.images[x].until <= Date.now() + 60000)))];
+  if (paths.length) {
+    // Storage may limit batch sizes. Never silently ignore failed URL signing.
+    for (let i = 0; i < paths.length; i += 100) {
+      const { data, error } = await sbSocial().storage.from('postcards').createSignedUrls(paths.slice(i,i+100), 600);
+      if (error) throw error;
+      (data || []).forEach((x, j) => {
+        if (x.signedUrl) SS.images[x.path || paths[i+j]] = { url: x.signedUrl, until: Date.now()+540000 };
+      });
+    }
+  }
+  // Renew the visible signed URLs before they expire, even if the tab stays open.
+  clearTimeout(SS.imageRefreshTimer);
+  const expiries = rows.map(p => SS.images[p.image_path]?.until).filter(Boolean);
+  if (expiries.length) SS.imageRefreshTimer = setTimeout(async () => {
+    if (!mySocialId() || !['friends','postcards'].includes(UI.view)) return; if (document.activeElement && document.activeElement.matches('input,textarea')) { SS.imageRefreshTimer = setTimeout(() => socialSignedImages(SS.feed).then(render).catch(() => {}), 20000); return; }
+    try { await socialSignedImages(SS.feed); render(); } catch (e) { console.warn('Postcard photo refresh failed:', e); }
+  }, Math.max(1000, Math.min(...expiries) - Date.now() - 30000));
 }
 async function socialLoad() {
   if (!sbSocial() || !mySocialId()) return;
@@ -2772,11 +2789,19 @@ async function socialLoadNow() {
     const sb = sbSocial();
     const [fr, feed, mine] = await Promise.all([
       sb.from('friendships').select('requester,addressee,status,created_at').or(`requester.eq.${mySocialId()},addressee.eq.${mySocialId()}`),
-      sb.from('cf_postcards').select('id,author_id,recipient_id,destination,message,visibility,image_path,created_at').order('created_at',{ascending:false}).limit(80),
+      sb.from('cf_postcards').select('id,author_id,recipient_id,destination,message,visibility,image_path,created_at').order('created_at',{ascending:false}).limit(SS.feedLimit + 1),
       sb.from('profiles').select('id,username,display_name').eq('id',mySocialId()).maybeSingle()
     ]);
     for (const r of [fr,feed,mine]) if (r.error) throw r.error;
-    SS.friends = fr.data || []; SS.feed = feed.data || []; SS.mine = mine.data;
+    SS.friends = fr.data || []; SS.hasMore = SS.feedLimit < 999 && (feed.data || []).length > SS.feedLimit; SS.feed = (feed.data || []).slice(0, SS.feedLimit); SS.mine = mine.data;
+    const ids = SS.feed.map(p => p.id);
+    SS.likes = {};
+    // Load likes for the visible feed, including each user's own like.
+    for (let i = 0; i < ids.length; i += 100) {
+      const likes = await sb.from('cf_postcard_likes').select('postcard_id,user_id').in('postcard_id', ids.slice(i,i+100));
+      if (likes.error) throw likes.error;
+      (likes.data || []).forEach(l => (SS.likes[l.postcard_id] ||= []).push(l));
+    }
     if (SS.mine) SS.people[SS.mine.id] = SS.mine;
     await socialProfiles([...SS.friends.flatMap(f => [f.requester,f.addressee]),...SS.feed.flatMap(p=>[p.author_id,p.recipient_id])]);
     await socialSignedImages(SS.feed);
@@ -2810,8 +2835,8 @@ function socialPostcard(p) {
   const flipped = SS.flipped === p.id, mine = p.author_id===mySocialId();
   const img = SS.images[p.image_path]?.url;
   const likes = SS.likes?.[p.id] || [];
-  return `<article class="cf-postcard-item"><div class="cf-postcard-top"><div class="cf-person-avatar small">${esc(socialName(p.author_id)[0].toUpperCase())}</div><div class="grow"><strong>${esc(socialName(p.author_id))}</strong><div class="muted small">${esc(new Date(p.created_at).toLocaleDateString())} · ${esc(p.visibility==='friends'?'Friends only':p.visibility==='private'?'Private':'Public')}</div></div><button class="btn sm" data-social="profile" data-id="${esc(p.author_id)}">View profile</button></div>
-    <button class="cf-postcard-art ${flipped?'is-flipped':''}" data-social="flip" data-id="${esc(p.id)}" aria-label="Flip postcard to ${flipped?'photo':'message'}"><div class="cf-postcard-face">${img?`<img src="${esc(img)}" alt="${esc(p.destination)}" loading="lazy">`:'<div class="cf-postcard-gradient"></div>'}<div class="cf-postcard-overlay"><span>POSTCARD FROM</span><h2>${esc(p.destination)}</h2><span>✧ TAP TO FLIP ✧</span></div></div><div class="cf-postcard-back"><div class="cf-stamp">✈<small>CF · AIR MAIL</small></div><span class="cf-script">Dear traveler,</span><p>${esc(p.message)}</p><div class="cf-signature">With love, ${esc(socialName(p.author_id))}</div></div></button>
+  return `<article class="cf-postcard-item"><div class="cf-postcard-top"><div class="cf-person-avatar small">${esc(socialName(p.author_id)[0].toUpperCase())}</div><div class="grow"><strong>${esc(socialName(p.author_id))}</strong><div class="muted small">${esc(new Date(p.created_at).toLocaleDateString())} · ${esc(p.visibility==='friends'?'Friends only':p.visibility==='private'?'Private':p.visibility==='direct'?'Direct':'Public')}</div></div><button class="btn sm" data-social="profile" data-id="${esc(p.author_id)}">View profile</button></div>
+    <button class="cf-postcard-art ${flipped?'is-flipped':''}" data-social="flip" data-id="${esc(p.id)}" aria-label="Flip postcard to ${flipped?'photo':'message'}"><div class="cf-postcard-face">${img?`<img src="${esc(img)}" alt="${esc(p.destination)}" loading="lazy">`:'<div class="cf-postcard-gradient"></div>'}<div class="cf-postcard-overlay"><span>POSTCARD FROM</span><h2>${esc(p.destination)}</h2><span>✧ TAP TO FLIP ✧</span></div></div><div class="cf-postcard-back"><div class="cf-stamp">✈︎<small>CF · AIR MAIL</small></div><span class="cf-script">Dear traveler,</span><p>${esc(p.message)}</p><div class="cf-signature">With love, ${esc(socialName(p.author_id))}</div></div></button>
     <div class="cf-postcard-actions"><button class="btn sm" data-social="like" data-id="${esc(p.id)}">♡ ${likes.length?likes.length:''} Like</button><button class="btn sm" data-social="comments" data-id="${esc(p.id)}">${icon('chat')} Comments</button>${mine?`<button class="btn sm" data-social="delete-post" data-id="${esc(p.id)}">Delete</button>`:''}</div>${SS.commentOpen===p.id?`<div class="cf-comments">${(SS.comments[p.id]||[]).map(c=>`<div class="cf-comment"><strong>${esc(socialName(c.author_id))}</strong> ${esc(c.body)}</div>`).join('')}<form data-social-form="comment" data-id="${esc(p.id)}"><input name="body" placeholder="Leave a kind note…" maxlength="500" required><button class="btn sm primary">Post</button></form></div>`:''}</article>`;
 }
 V.postcards = function() {
@@ -2820,7 +2845,7 @@ V.postcards = function() {
   const title = SS.profile ? `@${esc(SS.profile.username||'traveler')}` : 'Postcards';
   return `<div class="view-head"><div><div class="eyebrow">STORIES FROM EVERYWHERE</div><h1>${title}</h1><p>Little pieces of the world, sent with love.</p></div><button class="btn primary" data-social="compose">+ Create postcard</button></div>
     ${SS.profile?`<div class="row" style="margin-bottom:18px"><button class="btn" data-social="back-feed">← Back to feed</button>${socialPerson(SS.profile)}</div>`:`<div class="seg cf-social-tabs">${[['explore','🌍 Explore'],['friends','♡ Friends'],['mine','My Collection'],['inbox','Inbox'],['sent','Sent']].map(([k,l])=>`<button data-social="feed-tab" data-tab="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`}
-    ${SS.error?`<div class="banner">${esc(SS.error)}</div>`:''}${SS.loading?'<p class="muted">Collecting postcards…</p>':list.length?`<div class="cf-postcard-feed">${list.map(socialPostcard).join('')}</div>`:`<div class="cf-social-empty"><span style="font-size:44px">💌</span><h2>No postcards here yet</h2><p>Every great story starts somewhere. Be the first to share a memory.</p><button class="btn primary" data-social="compose">Create a postcard</button></div>`}`;
+    ${SS.error?`<div class="banner">${esc(SS.error)}</div>`:''}${SS.notice?`<div class="banner">${esc(SS.notice)}</div>`:''}${SS.loading?'<p class="muted">Collecting postcards…</p>':list.length?`<div class="cf-postcard-feed">${list.map(socialPostcard).join('')}</div>`:`<div class="cf-social-empty"><span style="font-size:44px">💌</span><h2>No postcards here yet</h2><p>Every great story starts somewhere. Be the first to share a memory.</p><button class="btn primary" data-social="compose">Create a postcard</button></div>`}${SS.hasMore?'<div class="row" style="justify-content:center;margin:24px 0"><button class="btn primary" data-social="load-more">Load older postcards</button></div>':''}`;
 };
 async function socialSearch(q) {
   SS.query = q; SS.results = []; SS.error='';
@@ -2852,7 +2877,7 @@ document.addEventListener('submit',async e=>{
   }catch(err){
     if(imagePath){
       const cleanup=await sbSocial().storage.from('postcards').remove([imagePath]);
-      if(cleanup.error)console.warn('Unpublished postcard photo cleanup failed:',cleanup.error.message);
+      if(cleanup.error){console.warn('Unpublished postcard photo cleanup failed:',cleanup.error.message);SS.notice='A photo could not be cleaned up after a failed publish. Please contact support if storage usage increases.';}
     }
     status.textContent=err.message||'Could not publish.';btn.disabled=false;
   }
@@ -2863,6 +2888,7 @@ async function socialComments(id) {
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-social]');if(!b)return;const a=b.dataset.social,id=b.dataset.id; e.preventDefault();
+  if(a==='load-more'){SS.feedLimit = Math.min(SS.feedLimit + 80, 999);await socialLoad();return;}
   if(a==='friends-tab'){SS.friendTab=b.dataset.tab;render();return;}
   if(a==='feed-tab'){SS.tab=b.dataset.tab;SS.profile=null;SS.pendingProfile=null;if(location.hash.startsWith('#u/'))location.hash='postcards';else render();return;}
   if(a==='back-feed'){SS.profile=null;SS.pendingProfile=null;location.hash='postcards';render();return;}
@@ -2880,12 +2906,13 @@ document.addEventListener('click',async e=>{
     return socialMutation(async()=>{
       const post=SS.feed.find(p=>p.id===id && p.author_id===mySocialId());
       if(!post)throw Error('Your postcard could not be found. Refresh and try again.');
-      await socialCheck(await sbSocial().from('cf_postcards').delete().eq('id',id).eq('author_id',mySocialId()).select('id'));
+      const deleted = await socialCheck(await sbSocial().from('cf_postcards').delete().eq('id',id).eq('author_id',mySocialId()).select('id'));
+      if (!deleted || !deleted.length) throw Error('Postcard was not deleted. Refresh and try again.');
       // Remove the photograph only after the database record is deleted.
       // If cleanup fails, tell the user rather than hiding the storage leak.
       if(post.image_path){
         const result=await sbSocial().storage.from('postcards').remove([post.image_path]);
-        if(result.error)throw Error('Postcard deleted, but photo cleanup failed: '+result.error.message);
+        if(result.error){SS.notice='Postcard deleted, but its photo could not be removed from storage. Please contact support.';console.warn('Postcard photo cleanup failed:',result.error.message);}
         delete SS.images[post.image_path];
       }
     });

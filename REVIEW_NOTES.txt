@@ -1,0 +1,15 @@
+Catching Flights V4.3.2 reviewed patch (2026-11-21)
+
+Changes:
+- Batch profile RPC calls at 100 IDs to respect server-side limit.
+- Batch signed postcard photo URL creation, handle storage errors, and support missing path fields in responses.
+- Remove duplicate socialCheck definition.
+- Display Direct privacy label correctly.
+- Verify postcard deletion actually deleted a row before removing its photo.
+- Cap Load More at 999 to avoid Supabase project default 1000-row API cap; full cursor pagination remains future work.
+- Rotate service-worker cache version.
+
+Validation: JavaScript syntax checks and archive integrity. Live browser and authenticated Supabase integration NOT tested.
+Important: Do NOT run SETUP_SUPABASE.sql blindly against an existing project. Verify existing policies/functions first.
+Deployment: Upload the contents of this directory to the GitHub repository root, not the directory itself.
+Rollback: Keep the previous deploy and ZIP available.
