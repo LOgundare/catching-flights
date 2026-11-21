@@ -1160,6 +1160,7 @@ V.me = function () {
     ${row("money", "money", "Money", `${fmt(num(f.saved))} saved${ms.gross ? " · " + fmt(Math.max(0, ms.leftover)) + " free each month" : ""}${pts ? " · " + fmt(pts) + " in points" : ""}`)}
   </div>
   <div class="stack section" style="gap:12px">
+    ${mySocialId() ? `<button class="merow panel" data-social="settings"><span class="meicon">⚙</span><span class="grow"><strong>Profile, privacy & postcards</strong><span class="muted small">Profile link, email discovery, postcard defaults</span></span>${icon("chev")}</button>` : ""}
     <button class="merow panel" data-act="edit-name"><span class="meicon">${icon("pencil")}</span><span class="grow"><strong>My name</strong><span class="muted small">${esc(S.prefs.name || "Add your name")}</span></span>${icon("chev")}</button>
     <button class="merow panel" data-act="skins"><span class="meicon">${icon("palette")}</span><span class="grow"><strong>Theme</strong><span class="muted small">${esc((SKINS.find((k) => k[0] === chosenSkin()) || SKINS[0])[1])}</span></span>${icon("chev")}</button>
     ${SOCIAL && sync.db && sync.uid ? `<button class="merow panel" data-act="edit-nick"><span class="meicon">${icon("pencil")}</span><span class="grow"><strong>Name friends see</strong><span class="muted small">${esc(mine.nickname || "Not set yet")}</span></span>${icon("chev")}</button>` : ""}
@@ -2738,7 +2739,9 @@ document.addEventListener("submit", async (e) => {
 function alertIn(form, msg) { let p = form.querySelector(".form-err"); if (!p) { p = document.createElement("p"); p.className = "form-err small"; p.style.color = "var(--warn)"; form.appendChild(p); } p.textContent = msg; }
 
 /* ---------- Catching Flights social: Supabase, no legacy Claude sharing ---------- */
-const SS = { tab: 'explore', friendTab: 'discover', feed: [], friends: [], people: {}, results: [], query: '', profile: null, busy: false, loading: false, loaded: false, error: '', images: {}, comments: {}, commentOpen: null, mine: null, pendingProfile: null, profileRequest: 0, feedLimit: 80, hasMore: false, imageRefreshTimer: null, notice: '' };
+const CF_POSTCARD_DEFAULT_KEY = 'cf-postcard-default-privacy';
+const cfPostcardDefault = () => ['private','friends','public'].includes(localStorage.getItem(CF_POSTCARD_DEFAULT_KEY)) ? localStorage.getItem(CF_POSTCARD_DEFAULT_KEY) : 'private';
+const SS = { tab: 'explore', friendTab: 'discover', feed: [], friends: [], people: {}, results: [], query: '', profile: null, busy: false, loading: false, loaded: false, error: '', images: {}, comments: {}, commentOpen: null, mine: null, emailDiscoverable: false, pendingProfile: null, profileRequest: 0, feedLimit: 80, hasMore: false, imageRefreshTimer: null, notice: '' };
 const sbSocial = () => window.CFSupabase;
 const mySocialId = () => sync.uid;
 const socialName = (id) => { const p = SS.people[id]; return (p && (p.display_name || p.username)) || 'Traveler'; };
@@ -2790,10 +2793,10 @@ async function socialLoadNow() {
     const [fr, feed, mine] = await Promise.all([
       sb.from('friendships').select('requester,addressee,status,created_at').or(`requester.eq.${mySocialId()},addressee.eq.${mySocialId()}`),
       sb.from('cf_postcards').select('id,author_id,recipient_id,destination,message,visibility,image_path,created_at').order('created_at',{ascending:false}).limit(SS.feedLimit + 1),
-      sb.from('profiles').select('id,username,display_name').eq('id',mySocialId()).maybeSingle()
+      sb.from('profiles').select('id,username,display_name,cf_email_discoverable').eq('id',mySocialId()).maybeSingle()
     ]);
     for (const r of [fr,feed,mine]) if (r.error) throw r.error;
-    SS.friends = fr.data || []; SS.hasMore = SS.feedLimit < 999 && (feed.data || []).length > SS.feedLimit; SS.feed = (feed.data || []).slice(0, SS.feedLimit); SS.mine = mine.data;
+    SS.friends = fr.data || []; SS.hasMore = SS.feedLimit < 999 && (feed.data || []).length > SS.feedLimit; SS.feed = (feed.data || []).slice(0, SS.feedLimit); SS.mine = mine.data; SS.emailDiscoverable = !!mine.data?.cf_email_discoverable;
     const ids = SS.feed.map(p => p.id);
     SS.likes = {};
     // Load likes for the visible feed, including each user's own like.
@@ -2827,7 +2830,7 @@ V.friends = function() {
   const mine = SS.mine;
   return `<div class="view-head"><div><div class="eyebrow">YOUR TRAVEL CIRCLE</div><h1>Friends</h1><p>Good journeys are better shared.</p></div></div>
     <div class="cf-social-hero"><div><span class="cf-script">Together, everywhere.</span><h2>Find your people, share your world.</h2><p>Connect with fellow travelers and share postcards with your circle.</p></div><div class="cf-social-orbit">✈︎<span>♡</span></div></div>
-    <div class="row" style="margin:16px 0"><button class="btn" data-social="copy-profile" ${mine?.username?'':'disabled'}>🔗 Share my profile</button><span class="muted small">${accepted.length} / 20 friends</span></div>
+    <div class="row" style="margin:16px 0"><button class="btn" data-social="settings">⚙ Profile & sharing settings</button><span class="muted small">${accepted.length} / 20 friends</span></div>
     <div class="seg cf-social-tabs">${[['discover','Discover'],['requests',`Requests (${pending.length})`],['myfriends','My Friends']].map(([k,l])=>`<button data-social="friends-tab" data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>
     ${SS.error?`<div class="banner">${esc(SS.error)}</div>`:''}${SS.loading?'<p class="muted">Loading your travel circle…</p>':body}`;
 };
@@ -2837,7 +2840,7 @@ function socialPostcard(p) {
   const likes = SS.likes?.[p.id] || [];
   return `<article class="cf-postcard-item"><div class="cf-postcard-top"><div class="cf-person-avatar small">${esc(socialName(p.author_id)[0].toUpperCase())}</div><div class="grow"><strong>${esc(socialName(p.author_id))}</strong><div class="muted small">${esc(new Date(p.created_at).toLocaleDateString())} · ${esc(p.visibility==='friends'?'Friends only':p.visibility==='private'?'Private':p.visibility==='direct'?'Direct':'Public')}</div></div><button class="btn sm" data-social="profile" data-id="${esc(p.author_id)}">View profile</button></div>
     <button class="cf-postcard-art ${flipped?'is-flipped':''}" data-social="flip" data-id="${esc(p.id)}" aria-label="Flip postcard to ${flipped?'photo':'message'}"><div class="cf-postcard-face">${img?`<img src="${esc(img)}" alt="${esc(p.destination)}" loading="lazy">`:'<div class="cf-postcard-gradient"></div>'}<div class="cf-postcard-overlay"><span>POSTCARD FROM</span><h2>${esc(p.destination)}</h2><span>✧ TAP TO FLIP ✧</span></div></div><div class="cf-postcard-back"><div class="cf-stamp">✈︎<small>CF · AIR MAIL</small></div><span class="cf-script">Dear traveler,</span><p>${esc(p.message)}</p><div class="cf-signature">With love, ${esc(socialName(p.author_id))}</div></div></button>
-    <div class="cf-postcard-actions"><button class="btn sm" data-social="like" data-id="${esc(p.id)}">♡ ${likes.length?likes.length:''} Like</button><button class="btn sm" data-social="comments" data-id="${esc(p.id)}">${icon('chat')} Comments</button>${mine?`<button class="btn sm" data-social="delete-post" data-id="${esc(p.id)}">Delete</button>`:''}</div>${SS.commentOpen===p.id?`<div class="cf-comments">${(SS.comments[p.id]||[]).map(c=>`<div class="cf-comment"><strong>${esc(socialName(c.author_id))}</strong> ${esc(c.body)}</div>`).join('')}<form data-social-form="comment" data-id="${esc(p.id)}"><input name="body" placeholder="Leave a kind note…" maxlength="500" required><button class="btn sm primary">Post</button></form></div>`:''}</article>`;
+    <div class="cf-postcard-actions"><button class="btn sm" data-social="like" data-id="${esc(p.id)}">♡ ${likes.length?likes.length:''} Like</button><button class="btn sm" data-social="comments" data-id="${esc(p.id)}">${icon('chat')} Comments</button>${mine?`<button class="btn sm" data-social="edit-post" data-id="${esc(p.id)}">⋯ Edit / privacy</button><button class="btn sm" data-social="delete-post" data-id="${esc(p.id)}">Delete</button>`:''}</div>${SS.commentOpen===p.id?`<div class="cf-comments">${(SS.comments[p.id]||[]).map(c=>`<div class="cf-comment"><strong>${esc(socialName(c.author_id))}</strong> ${esc(c.body)}</div>`).join('')}<form data-social-form="comment" data-id="${esc(p.id)}"><input name="body" placeholder="Leave a kind note…" maxlength="500" required><button class="btn sm primary">Post</button></form></div>`:''}</article>`;
 }
 V.postcards = function() {
   const t = SS.tab;
@@ -2859,11 +2862,13 @@ async function socialSearch(q) {
 async function socialMutation(fn) { if(SS.busy)return; SS.busy=true; try { await fn(); await socialLoad(); } catch(e) { socialErr(e); } finally { SS.busy=false; } }
 async function socialCheck(r) { if(r.error)throw r.error; return r.data; }
 function socialCompose() {
-  openModal(`<div class="cf-compose"><div class="eyebrow">A MEMORY WORTH MAILING</div><h2>Write a postcard 💌</h2><p class="muted">A moment, a place, a little piece of your journey.</p><form id="cf-compose-form" class="stack"><label class="field">Destination<input name="destination" maxlength="100" placeholder="Lisbon, Portugal" required></label><label class="field">Travel photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic"></label><label class="field">Your message<textarea name="message" rows="5" maxlength="1500" required placeholder="Wish you were here…"></textarea></label><label class="field">Who can see this?<select name="visibility"><option value="public">🌍 Public · Explore</option><option value="friends">♡ Friends only</option><option value="private">🔒 Private · Just me</option><option value="direct">💌 Send to a friend</option></select></label><label class="field">Send to (for direct postcards)<select name="recipient"><option value="">Choose a friend</option>${SS.friends.filter(f=>f.status==='accepted').map(f=>{const id=f.requester===mySocialId()?f.addressee:f.requester;return `<option value="${esc(id)}">${esc(socialName(id))}</option>`}).join('')}</select></label><p class="small muted">Direct postcards can only be sent to accepted friends.</p><p class="small" id="cf-compose-status" role="status"></p><div class="actions"><button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Publish postcard</button></div></form></div>`);
+  openModal(`<div class="cf-compose"><div class="eyebrow">A MEMORY WORTH MAILING</div><h2>Write a postcard 💌</h2><p class="muted">A moment, a place, a little piece of your journey.</p><form id="cf-compose-form" class="stack"><label class="field">Destination<input name="destination" maxlength="100" placeholder="Lisbon, Portugal" required></label><label class="field">Travel photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic"></label><label class="field">Your message<textarea name="message" rows="5" maxlength="1500" required placeholder="Wish you were here…"></textarea></label><label class="field">Who can see this?<select name="visibility"><option value="private" ${cfPostcardDefault()==="private"?"selected":""}>🔒 Private · Just me</option><option value="friends" ${cfPostcardDefault()==="friends"?"selected":""}>♡ Friends only</option><option value="public" ${cfPostcardDefault()==="public"?"selected":""}>🌍 Public · Explore</option><option value="direct">💌 Send to a friend</option></select></label><label class="field">Send to (for direct postcards)<select name="recipient"><option value="">Choose a friend</option>${SS.friends.filter(f=>f.status==='accepted').map(f=>{const id=f.requester===mySocialId()?f.addressee:f.requester;return `<option value="${esc(id)}">${esc(socialName(id))}</option>`}).join('')}</select></label><p class="small muted">Direct postcards can only be sent to accepted friends.</p><p class="small" id="cf-compose-status" role="status"></p><div class="actions"><button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Publish postcard</button></div></form></div>`);
 }
 document.addEventListener('submit',async e=>{
   if(e.target.id==='cf-social-search') { e.preventDefault(); await socialSearch(new FormData(e.target).get('q').trim()); return; }
   if(e.target.matches('[data-social-form="comment"]')) { e.preventDefault(); const form=e.target,body=new FormData(form).get('body').trim();if(!body)return;await socialMutation(async()=>{await socialCheck(await sbSocial().from('cf_postcard_comments').insert({postcard_id:form.dataset.id,author_id:mySocialId(),body}));await socialComments(form.dataset.id);});return; }
+  if(e.target.id==='cf-settings-form') {e.preventDefault();const form=e.target,fd=new FormData(form),status=form.querySelector('#cf-settings-status'),btn=form.querySelector('[type=submit]');btn.disabled=true;status.textContent='Saving…';try{const discover=fd.get('emailDiscovery')==='on';const result=await sbSocial().rpc('cf_set_email_discovery',{enabled:discover});await socialCheck(result);SS.emailDiscoverable=discover;const pref=fd.get('postcardDefault');if(!['private','friends','public'].includes(pref))throw Error('Invalid privacy choice.');localStorage.setItem(CF_POSTCARD_DEFAULT_KEY,pref);status.textContent='Settings saved.';}catch(err){status.textContent=err.message||'Could not save settings.';}finally{btn.disabled=false;}return;}
+  if(e.target.id==='cf-edit-post-form'){e.preventDefault();const form=e.target,fd=new FormData(form),status=form.querySelector('#cf-edit-status'),btn=form.querySelector('[type=submit]');const visibility=fd.get('visibility'),recipient=fd.get('recipient');if(visibility==='direct'&&!recipient){status.textContent='Choose a friend for a direct postcard.';return;}btn.disabled=true;status.textContent='Saving…';try{const updated=await socialCheck(await sbSocial().from('cf_postcards').update({destination:String(fd.get('destination')).trim(),message:String(fd.get('message')).trim(),visibility,recipient_id:visibility==='direct'?recipient:null}).eq('id',form.dataset.id).eq('author_id',mySocialId()).select('id'));if(!updated?.length)throw Error('Update was not saved.');closeModal();SS.images={};await socialLoad();}catch(err){status.textContent=err.message||'Could not update postcard.';}finally{btn.disabled=false;}return;}
   if(e.target.id!=='cf-compose-form')return;
   e.preventDefault(); const form=e.target, fd=new FormData(form), status=form.querySelector('#cf-compose-status'); const btn=form.querySelector('[type=submit]');
   const vis=fd.get('visibility'), recipient=fd.get('recipient');
@@ -2882,19 +2887,40 @@ document.addEventListener('submit',async e=>{
     status.textContent=err.message||'Could not publish.';btn.disabled=false;
   }
 });
+function socialSettings() {
+  const username = SS.mine?.username || '';
+  const url = username ? location.origin + location.pathname + '#u/' + encodeURIComponent(username) : '';
+  openModal(`<div class="cf-compose"><h2>Profile & privacy settings</h2><p class="muted">Control how travelers find you and how new postcards are shared.</p>
+  <div class="stack"><label class="field">My profile link<input id="cf-profile-url" readonly value="${esc(url)}" placeholder="Set up your username to share your profile"></label>
+  <div class="row"><button type="button" class="btn" data-social="copy-profile" ${url?'':'disabled'}>Copy profile link</button><button type="button" class="btn" data-social="share-profile" ${url?'':'disabled'}>Share profile</button></div>
+  <form id="cf-settings-form" class="stack"><label class="field">Email discovery<select name="emailDiscovery"><option value="off" ${!SS.emailDiscoverable?'selected':''}>Off (recommended)</option><option value="on" ${SS.emailDiscoverable?'selected':''}>On · Exact email searches only</option></select></label>
+  <p class="muted small">Your email address is never shown in search results. Username discovery remains available.</p>
+  <label class="field">Default privacy for NEW postcards<select name="postcardDefault">${[['private','🔒 Private · Just me'],['friends','♡ Friends only'],['public','🌍 Public']].map(([v,t])=>`<option value="${v}" ${cfPostcardDefault()===v?'selected':''}>${t}</option>`).join('')}</select></label>
+  <p class="muted small">Existing postcards are not changed. Direct postcards require selecting a friend each time.</p>
+  <p id="cf-settings-status" role="status" class="small"></p><div class="actions"><button type="button" class="btn" data-act="close-modal">Close</button><button type="submit" class="btn primary">Save settings</button></div></form></div></div>`);
+}
+function socialEditPost(id) {
+  const post=SS.feed.find(p=>p.id===id && p.author_id===mySocialId());if(!post)return;
+  const options=[['private','🔒 Private'],['friends','♡ Friends'],['public','🌍 Public'],['direct','💌 Direct to a friend']];
+  const friends=SS.friends.filter(f=>f.status==='accepted').map(f=>{const uid=f.requester===mySocialId()?f.addressee:f.requester;return `<option value="${esc(uid)}" ${uid===post.recipient_id?'selected':''}>${esc(socialName(uid))}</option>`}).join('');
+  openModal(`<div class="cf-compose"><h2>Edit postcard</h2><p class="muted">Changing privacy updates who can access this postcard and its photo.</p><form id="cf-edit-post-form" data-id="${esc(id)}" class="stack"><label class="field">Destination<input name="destination" maxlength="100" required value="${esc(post.destination)}"></label><label class="field">Message<textarea name="message" maxlength="1500" rows="5" required>${esc(post.message)}</textarea></label><label class="field">Who can see this?<select name="visibility">${options.map(([v,t])=>`<option value="${v}" ${post.visibility===v?'selected':''}>${t}</option>`).join('')}</select></label><label class="field">Direct recipient<select name="recipient"><option value="">Choose a friend</option>${friends}</select></label><p class="muted small">For direct postcards, select an accepted friend. Changing visibility does not alter your default settings.</p><p id="cf-edit-status" role="status" class="small"></p><div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Save postcard</button></div></form></div>`);
+}
 async function socialComments(id) {
   const [comments,likes]=await Promise.all([sbSocial().from('cf_postcard_comments').select('id,postcard_id,author_id,body,created_at').eq('postcard_id',id).order('created_at',{ascending:true}).limit(100),sbSocial().from('cf_postcard_likes').select('postcard_id,user_id').eq('postcard_id',id)]);
   await socialCheck(comments);await socialCheck(likes);SS.comments[id]=comments.data||[];SS.likes=SS.likes||{};SS.likes[id]=likes.data||[];await socialProfiles(SS.comments[id].map(c=>c.author_id));
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-social]');if(!b)return;const a=b.dataset.social,id=b.dataset.id; e.preventDefault();
+  if(a==='settings'){socialSettings();return;}
+  if(a==='edit-post'){socialEditPost(id);return;}
+  if(a==='share-profile'){const url=location.origin+location.pathname+'#u/'+encodeURIComponent(SS.mine?.username||'');if(navigator.share){try{await navigator.share({title:'My Catching Flights profile',url});}catch(err){if(err.name!=='AbortError')prompt('Copy profile link:',url);}}else prompt('Copy profile link:',url);return;}
   if(a==='load-more'){SS.feedLimit = Math.min(SS.feedLimit + 80, 999);await socialLoad();return;}
   if(a==='friends-tab'){SS.friendTab=b.dataset.tab;render();return;}
   if(a==='feed-tab'){SS.tab=b.dataset.tab;SS.profile=null;SS.pendingProfile=null;if(location.hash.startsWith('#u/'))location.hash='postcards';else render();return;}
   if(a==='back-feed'){SS.profile=null;SS.pendingProfile=null;location.hash='postcards';render();return;}
   if(a==='flip'){SS.flipped=SS.flipped===id?null:id;render();return;}
   if(a==='compose'){socialCompose();return;}
-  if(a==='copy-profile'){const url=location.origin+location.pathname+'#u/'+encodeURIComponent(SS.mine.username);try{await navigator.clipboard.writeText(url);b.textContent='✓ Link copied';}catch(err){prompt('Copy your profile link:',url);}return;}
+  if(a==='copy-profile'){if(!SS.mine?.username)return;const url=location.origin+location.pathname+'#u/'+encodeURIComponent(SS.mine.username);try{await navigator.clipboard.writeText(url);b.textContent='✓ Link copied';}catch(err){prompt('Copy your profile link:',url);}return;}
   if(a==='profile'){const p=SS.people[id];if(!p)return;SS.profile=p;SS.tab='explore';if(p.username){location.hash='u/'+encodeURIComponent(p.username);}else{location.hash='postcards';render();}return;}
   if(a==='request')return socialMutation(async()=>{await socialCheck(await sbSocial().from('friendships').insert({requester:mySocialId(),addressee:id,status:'pending'}));});
   if(a==='accept')return socialMutation(async()=>{const f=socialRelation(id);if(!f||f.addressee!==mySocialId())return;await socialCheck(await sbSocial().from('friendships').update({status:'accepted'}).eq('requester',f.requester).eq('addressee',f.addressee).eq('status','pending'));});
