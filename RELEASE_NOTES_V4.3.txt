@@ -48,3 +48,7 @@ V4.5.1: clean start for new accounts, starter profiles (see V4.5.1_DEPLOYMENT.tx
 V4.5.2: clearer passport note
 
 V4.6: visa estimates for every passport (see V4.6_DEPLOYMENT.txt)
+
+V4.6.1: Inbox Received/Sent switch (see V4.6.1_DEPLOYMENT.txt)
+
+V4.7: collaborative group trips (see V4.7_DEPLOYMENT.txt)

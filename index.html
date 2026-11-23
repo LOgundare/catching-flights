@@ -722,6 +722,35 @@ textarea.journal { min-height: 140px; font-size: 16px; line-height: 1.6; }
 .cf-notif-main{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
 .cf-notif-main .grow{display:grid;gap:2px;min-width:0}
 .cf-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+
+/* Group trip page */
+.gt-card{padding:16px 18px;margin:12px 0}
+.gt-card-main{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.gt-card-main .grow{display:grid;gap:3px}
+.gt-card-main svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:1.8;flex:none}
+.gt-card-title{font-family:var(--display);font-style:var(--display-style);font-size:22px;line-height:1.15}
+.gt-rsvp{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin:0 0 14px}
+.gt-rsvp.ask{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.gt-rsvp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gt-rsvp-btns .btn{justify-content:center;display:inline-flex;align-items:center;gap:6px}
+.gt-rsvp-btns svg,.gt-items svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.gt-section{padding:18px;margin:0 0 14px}
+.gt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gt-day{border-top:1px solid var(--line);padding:12px 0 6px}
+.gt-day h3{margin:0 0 6px;font-size:16px}
+.gt-items,.gt-people,.gt-comments{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gt-item,.gt-people li,.gt-comments li{display:flex;align-items:center;gap:10px}
+.gt-item .grow{display:grid;gap:1px;min-width:0}
+.gt-time{min-width:48px;color:var(--muted);font-size:14px}
+.gt-add{display:grid;grid-template-columns:80px 1fr auto;gap:6px;margin:6px 0 4px}
+.gt-add input,.gt-comment-form textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--ink)}
+.gt-comment-form{display:grid;gap:8px;margin-top:12px}
+.gt-comment-form .btn{justify-self:end}
+.gt-comments li{align-items:flex-start}
+.avatar.sm{width:30px;height:30px;font-size:13px;flex:none;display:inline-grid;place-items:center;border-radius:50%;background:var(--grad);color:#fff;font-weight:700}
+.gt-people .grow{min-width:0}
+@media (max-width:520px){.gt-add{grid-template-columns:64px 1fr}.gt-add .btn{grid-column:1/-1}}
+@media (max-width:520px){.cf-social-tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;width:100%}.cf-social-tabs button{text-align:center}}
 @media (max-width:700px){.cf-passport-cols .cf-docs-col{order:-1}}
 .map-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 14px}
 .map-stats>div{background:var(--surface);border:1px solid var(--surface-border,var(--line));border-radius:16px;padding:12px 10px;text-align:center}
@@ -1102,7 +1131,7 @@ function route() {
   if (["friends", "postcards"].includes(UI.view)) {
     socialLoad().then(socialResolvePendingProfile);
   }
-  if (UI.view === "together") groupLoad();
+  if (UI.view === "together") groupLoad(); else GS.open = null;
 }
 window.addEventListener("hashchange", route);
 
@@ -2387,7 +2416,7 @@ V.passport = function () {
         </form>
         <p class="muted small" style="margin:10px 0 0">Don't store passport or visa numbers here.</p>
       </div>
-      <div class="panel small muted">Entry rules come from the Passport Index dataset (last updated February 17, 2026), plus China&#39;s newer visa-free entry for Canadians. A few others may have changed since. Rules also depend on why you travel and how long you stay. Always check the destination's official site, or travel.gc.ca for your Canadian passport, before you book.</div>
+      <div class="panel small muted">Entry rules come from the Passport Index dataset (last updated February 17, 2026)${(S.prefs.passports || []).includes("CA") ? ", plus China&#39;s newer visa-free entry for Canadians" : ""}. Some may have changed since, and rules also depend on why you travel and how long you stay. Always check the destination's official website before you book${(S.prefs.passports || []).includes("CA") ? " (for your Canadian passport, travel.gc.ca is a good place to start)" : ""}.</div>
     </div>
   </div>`;
 };
@@ -2899,7 +2928,7 @@ const ACT = {
   "del-goal": (el) => { const id = el.dataset.id; openModal(`<h2>Delete this goal?</h2><p class="muted">Everyone in it loses the shared progress.</p><div class="actions"><button class="btn ghost" data-act="close-modal">Keep it</button><button class="btn accent" data-act="del-goal-yes" data-id="${id}">Delete</button></div>`); },
   "del-goal-yes": (el) => { sharedDelete("goals", el.dataset.id); SH.goals = SH.goals.filter((g) => g.id !== el.dataset.id); closeModal(); render(); },
   "edit-nick": () => { const m = memberOf(me()) || {}; openModal(`<h2>Your name in Catching Flights</h2><form class="stack" data-form="nickname"><label class="field" for="nick">Name friends see<input id="nick" name="nick" required maxlength="30" value="${esc(m.nickname || "")}"></label><div class="actions"><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`); },
-  "notif-open": (el) => { const h = el.dataset.hash; if (el.dataset.tab) { SS.tab = el.dataset.tab; SS.profile = null; } if (el.dataset.gtab) GS.tab = el.dataset.gtab; if (location.hash === "#" + h) route(); else location.hash = h; },
+  "notif-open": (el) => { const h = el.dataset.hash; if (el.dataset.tab) { SS.tab = el.dataset.tab; SS.profile = null; if (el.dataset.tab === 'inbox') SS.box = 'received'; } if (el.dataset.gtab) GS.tab = el.dataset.gtab; GS.open = el.dataset.ref || null; if (GS.open) setTimeout(() => gtLoadDetail(GS.open), 0); if (location.hash === "#" + h) route(); else location.hash = h; },
   "notif-del": async (el) => { const id = el.dataset.id; NS.items = NS.items.filter((n) => n.id !== id); NS.unread = NS.items.filter((n) => !n.read_at).length; notifBadge(); render(); try { await sbSocial().from("cf_notifications").delete().eq("id", id); } catch (e) {} },
   "notif-clear": async () => { if (!confirm("Clear all notifications?")) return; const ids = NS.items.map((n) => n.id); NS.items = []; NS.unread = 0; notifBadge(); render(); try { await sbSocial().from("cf_notifications").delete().in("id", ids); } catch (e) {} },
   "map-layer": (el) => { if (UI.view === "passport") { UI.passLayer = el.dataset.layer; UI.passLayerUser = true; } else UI.mapLayer = el.dataset.layer; mapPaint(); },
@@ -3170,7 +3199,7 @@ async function groupLoad() {
     await socialLoad();
     const sb = sbSocial();
     const [tr, gl] = await Promise.all([
-      sb.from('shared_trips').select('id,owner,title,country,start_date,end_date,plan,updated_at').order('start_date', { ascending: true, nullsFirst: false }),
+      sb.from('shared_trips').select('id,owner,title,country,start_date,end_date,plan,updated_at,editable').order('start_date', { ascending: true, nullsFirst: false }).then(async (r) => { if (r.error && /editable/.test(r.error.message || '')) { GS.needsUpdate = true; return sb.from('shared_trips').select('id,owner,title,country,start_date,end_date,plan,updated_at').order('start_date', { ascending: true, nullsFirst: false }); } return r; }),
       sb.from('goals').select('id,owner,name,target,by_date,trip_id,created_at').order('created_at', { ascending: true })
     ]);
     for (const r of [tr, gl]) if (r.error) throw r.error;
@@ -3185,7 +3214,7 @@ async function groupLoad() {
 }
 async function groupDo(fn) {
   if (GS.busy) return; GS.busy = true;
-  try { await fn(); closeModal(); await groupLoad(); }
+  try { await fn(); closeModal(); await groupLoad(); if (GS.open) gtLoadDetail(GS.open); }
   catch (e) { const st = document.querySelector('#cf-group-status'); if (st) st.textContent = (e && e.message) || 'Something went wrong.'; else { GS.error = (e && e.message) || 'Something went wrong.'; render(); } }
   finally { GS.busy = false; }
 }
@@ -3232,19 +3261,14 @@ document.addEventListener('DOMContentLoaded', () => {
 function groupTripCard(t) {
   const mine = t.owner === mySocialId(), mem = GS.tmembers[t.id] || [], me = mem.find(m => m.user_id === mySocialId());
   const going = mem.filter(m => m.status === 'going').length + 1;
-  const goals = GS.goals.filter(g => g.trip_id === t.id);
-  const coverKey = t.country || t.title || '';
-  return `<article class="panel cf-group-trip" style="padding:18px;margin:12px 0">
-    <div class="cf-group-cover" data-group-cover="${esc(coverKey)}" style="background-image:url('${sceneSrc(coverKey)}')" role="img" aria-label="Destination scenery for ${esc(t.country || t.title)}"><span class="cf-cover-credit"></span></div>
-    <div class="row-between" style="align-items:flex-start;gap:12px"><div><h3 style="margin:0">${esc(t.title)}</h3><div class="small muted">${esc(t.country || '')}${t.country ? ' · ' : ''}${esc(groupDates(t.start_date, t.end_date))}</div></div>${mine ? '<span class="pill soft">Your trip</span>' : `<span class="small muted">by ${esc(groupWho(t.owner))}</span>`}</div>
-    <p class="small" style="margin:12px 0 6px"><strong>${going}</strong> going · ${mem.length + 1} in the group</p>
-    <div class="stack" style="gap:4px">${[`<div class="row-between small"><span>${esc(groupWho(t.owner))}</span><span class="pill soft">Organizer</span></div>`, ...mem.map(m => `<div class="row-between small"><span>${esc(groupWho(m.user_id))}</span><span class="row" style="gap:6px">${groupStatusPill(m.status)}${mine ? `<button class="btn sm" data-group="remove-member" data-id="${esc(t.id)}" data-user="${esc(m.user_id)}" aria-label="Remove ${esc(groupWho(m.user_id))}">Remove</button>` : ''}</span></div>`)].join('')}</div>
-    ${goals.length ? `<p class="small muted" style="margin:10px 0 0">Saving for it: ${goals.map(g => esc(g.name)).join(', ')}</p>` : ''}
-    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px">
-      <button class="btn sm" data-group="open-trip" data-id="${esc(t.id)}">See the plan</button>
-      ${mine ? `<button class="btn sm" data-group="invite-trip" data-id="${esc(t.id)}">Invite friends</button>${t.plan?.source && S.trips.items.some(x => x.id === t.plan.source) ? `<button class="btn sm" data-group="refresh-trip" data-id="${esc(t.id)}">Update from my trip</button>` : ''}<button class="btn sm" data-group="delete-trip" data-id="${esc(t.id)}">Delete</button>`
-      : me ? `${me.status !== 'going' ? `<button class="btn sm primary" data-group="trip-status" data-status="going" data-id="${esc(t.id)}">I’m going</button>` : ''}${me.status !== 'declined' ? `<button class="btn sm" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}">Can’t make it</button>` : ''}<button class="btn sm" data-group="leave-trip" data-id="${esc(t.id)}">Leave</button>` : ''}
-    </div></article>`;
+  const items = GS.items[t.id];
+  const status = mine ? '<span class="pill soft">You’re organizing</span>' : me ? `<span class="pill soft">${me.status === 'going' ? 'You’re going' : me.status === 'declined' ? 'You can’t make it' : 'Waiting for your answer'}</span>` : '';
+  return `<article class="panel gt-card">
+    <button class="gt-card-main" data-group="open-trip" data-id="${esc(t.id)}"><span class="grow"><span class="eyebrow">${esc(t.country || 'GROUP TRIP')}</span><strong class="gt-card-title">${esc(t.title)}</strong><span class="small muted">${esc(groupDates(t.start_date, t.end_date))} · ${going} going${mine ? '' : ` · by ${esc(groupWho(t.owner))}`}</span></span>${icon('chev')}</button>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${status}${t.editable === false ? '<span class="pill soft">Plan: read-only</span>' : '<span class="pill soft">Plan: everyone can edit</span>'}</div>
+    ${me && me.status === 'invited' ? `<div class="gt-rsvp ask" style="margin-top:12px"><strong>Are you going?</strong><div class="gt-rsvp-btns"><button class="btn primary" data-group="trip-status" data-status="going" data-id="${esc(t.id)}">${icon('check')} I’m going</button><button class="btn" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}">${icon('x')} Can’t make it</button></div></div>` : ''}
+    <button class="btn sm${me && me.status === 'invited' ? '' : ' primary'}" data-group="open-trip" data-id="${esc(t.id)}" style="margin-top:12px">Open trip plan</button>
+  </article>`;
 }
 function groupGoalCard(g) {
   const mine = g.owner === mySocialId(), mem = GS.gmembers[g.id] || [], me = mem.find(m => m.user_id === mySocialId());
@@ -3260,11 +3284,169 @@ function groupGoalCard(g) {
     <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">${mine ? `<button class="btn sm" data-group="invite-goal" data-id="${esc(g.id)}">Invite friends</button><button class="btn sm" data-group="delete-goal" data-id="${esc(g.id)}">Delete</button>` : me ? `<button class="btn sm" data-group="leave-goal" data-id="${esc(g.id)}">Leave</button>` : ''}</div>
   </article>`;
 }
+/* ---------- Group trip page: shared plan, RSVP, comments, saving together ---------- */
+GS.open = null; GS.items = {}; GS.comments = {}; GS.detailLoading = false; GS.needsUpdate = false;
+function gtCanEdit(t) {
+  if (!t) return false; if (t.owner === mySocialId()) return true;
+  const me = (GS.tmembers[t.id] || []).find((m) => m.user_id === mySocialId());
+  return !!(me && me.status !== "declined" && t.editable !== false && !GS.needsUpdate);
+}
+function gtDayCount(t) {
+  const s = parseDate(t.start_date), e = parseDate(t.end_date);
+  const fromDates = s && e ? Math.round((e - s) / 86400000) + 1 : s ? 1 : 0;
+  const fromItems = Math.max(0, ...(GS.items[t.id] || []).map((i) => i.day_no));
+  return Math.min(30, Math.max(fromDates, fromItems, 1));
+}
+function gtDayLabel(t, n) {
+  if (n === 0) return "Ideas (no day yet)";
+  const s = parseDate(t.start_date); if (!s) return `Day ${n}`;
+  const d = new Date(s.getTime() + (n - 1) * 86400000);
+  return `Day ${n} · ${d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" })}`;
+}
+async function gtLoadDetail(id) {
+  const sb = sbSocial(); if (!sb || !id) return;
+  GS.detailLoading = true; render();
+  try {
+    const [it, cm] = await Promise.all([
+      sb.from("trip_plan_items").select("id,trip_id,day_no,time,text,position,author_id,created_at").eq("trip_id", id).order("day_no").order("position").order("created_at"),
+      sb.from("trip_comments").select("id,trip_id,author_id,body,created_at").eq("trip_id", id).order("created_at")
+    ]);
+    if (it.error || cm.error) { const m = ((it.error || cm.error).message || ""); if (/trip_plan_items|trip_comments/.test(m)) GS.needsUpdate = true; else throw (it.error || cm.error); }
+    GS.items[id] = it.data || []; GS.comments[id] = cm.data || [];
+    await socialProfiles([...GS.items[id].map((i) => i.author_id), ...GS.comments[id].map((c) => c.author_id)]);
+  } catch (e) { GS.error = (e && e.message) || "Could not load this trip."; }
+  finally { GS.detailLoading = false; if (UI.view === "together") render(); }
+}
+function gtRsvp(t) {
+  const mine = t.owner === mySocialId(), mem = GS.tmembers[t.id] || [], me = mem.find((m) => m.user_id === mySocialId());
+  const going = mem.filter((m) => m.status === "going").length + 1, waiting = mem.filter((m) => m.status === "invited").length, out = mem.filter((m) => m.status === "declined").length;
+  const tally = `<span class="small muted">${going} going${waiting ? ` · ${waiting} waiting to answer` : ""}${out ? ` · ${out} can’t make it` : ""}</span>`;
+  if (mine) return `<div class="gt-rsvp"><strong>You’re organizing this trip</strong>${tally}</div>`;
+  if (!me) return "";
+  const q = me.status === "invited" ? `<strong>${esc(groupWho(t.owner))} invited you. Are you going?</strong>` : `<strong>${me.status === "going" ? "You’re going" : "You said you can’t make it"}</strong><span class="small muted">You can change this any time.</span>`;
+  return `<div class="gt-rsvp${me.status === "invited" ? " ask" : ""}">${q}<div class="gt-rsvp-btns" role="group" aria-label="Are you going?">
+    <button class="btn${me.status === "going" ? " primary" : ""}" data-group="trip-status" data-status="going" data-id="${esc(t.id)}" aria-pressed="${me.status === "going"}">${icon("check")} I’m going</button>
+    <button class="btn${me.status === "declined" ? " primary" : ""}" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}" aria-pressed="${me.status === "declined"}">${icon("x")} Can’t make it</button></div>${tally}</div>`;
+}
+function gtPlan(t) {
+  const items = GS.items[t.id] || [], can = gtCanEdit(t), mine = t.owner === mySocialId();
+  const n = gtDayCount(t);
+  const days = [...Array(n).keys()].map((i) => i + 1).concat([0]);
+  const row = (i) => `<li class="gt-item"><span class="gt-time">${esc(i.time || "")}</span><span class="grow"><span>${esc(i.text)}</span><span class="small muted">added by ${esc(groupWho(i.author_id))}</span></span>${can ? `<button class="iconbtn" data-group="item-edit" data-id="${esc(i.id)}" aria-label="Edit">${icon("pencil")}</button><button class="iconbtn" data-group="item-del" data-id="${esc(i.id)}" aria-label="Remove">${icon("x")}</button>` : ""}</li>`;
+  const addForm = (d) => can ? `<form class="gt-add" data-group-form="item-add" data-day="${d}"><input name="time" placeholder="Time" maxlength="20" aria-label="Time (optional)"><input name="text" placeholder="${d === 0 ? "Suggest an idea" : "Add a stop or activity"}" maxlength="200" required aria-label="What"><button class="btn sm" type="submit">Add</button></form>` : "";
+  const modeCtl = mine ? `<div class="seg gt-mode" role="group" aria-label="Who can edit the plan">${[["1", "Everyone can edit"], ["0", "Only me"]].map(([v, l]) => `<button data-group="trip-mode" data-id="${esc(t.id)}" data-v="${v}" aria-pressed="${String(t.editable !== false) === (v === "1" ? "true" : "false")}">${l}</button>`).join("")}</div>` : "";
+  const note = t.editable === false
+    ? (mine ? "Only you can change the plan. Everyone else can comment below." : `${esc(groupWho(t.owner))} is keeping the plan read-only. Share your ideas in the comments below.`)
+    : "Everyone on this trip can add, edit and suggest plans.";
+  return `<section class="panel gt-section"><div class="gt-head"><h2>The plan</h2>${modeCtl}</div><p class="small muted" style="margin:4px 0 12px">${note}</p>
+    ${GS.detailLoading && !GS.items[t.id] ? '<p class="muted">Loading the plan…</p>' : days.map((d) => { const list = items.filter((i) => i.day_no === d).sort((a, b) => (a.time || "99").localeCompare(b.time || "99") || a.position - b.position); if (d === 0 && !list.length && !can) return ""; return `<div class="gt-day"><h3>${esc(gtDayLabel(t, d))}</h3>${list.length ? `<ul class="gt-items">${list.map(row).join("")}</ul>` : `<p class="small muted" style="margin:2px 0 8px">${d === 0 ? "Ideas anyone has that aren’t on a day yet." : "Nothing planned yet."}</p>`}${addForm(d)}</div>`; }).join("")}
+    ${mine && S.trips.items.length ? `<button class="btn sm" data-group="copy-my-trip" data-id="${esc(t.id)}" style="margin-top:8px">Add stops from one of my trips</button>` : ""}
+  </section>`;
+}
+function gtComments(t) {
+  const list = GS.comments[t.id] || [], mine = t.owner === mySocialId();
+  return `<section class="panel gt-section"><h2>Comments</h2><p class="small muted" style="margin:4px 0 12px">${t.editable === false && !mine ? `Ideas, questions and suggestions for ${esc(groupWho(t.owner))}.` : "Ideas, questions and suggestions for the group."}</p>
+    ${list.length ? `<ul class="gt-comments">${list.map((c) => `<li><span class="avatar sm">${esc(groupWho(c.author_id).charAt(0).toUpperCase())}</span><span class="grow"><strong>${esc(groupWho(c.author_id))}</strong> <span class="small muted">${esc(notifAgo(c.created_at))}</span><br>${esc(c.body)}</span>${c.author_id === mySocialId() || mine ? `<button class="iconbtn" data-group="comment-del" data-id="${esc(c.id)}" aria-label="Delete comment">${icon("x")}</button>` : ""}</li>`).join("")}</ul>` : '<p class="small muted">No comments yet.</p>'}
+    <form class="gt-comment-form" data-group-form="comment-add"><textarea name="body" rows="2" maxlength="500" required placeholder="${t.editable === false && !mine ? "Suggest something for the plan…" : "Write a comment…"}" aria-label="Comment"></textarea><button class="btn sm primary" type="submit">Post</button></form></section>`;
+}
+function gtSavings(t) {
+  const goals = GS.goals.filter((g) => g.trip_id === t.id);
+  const meIn = t.owner === mySocialId() || (GS.tmembers[t.id] || []).some((m) => m.user_id === mySocialId() && m.status !== "declined");
+  return `<section class="panel gt-section"><h2>Saving together</h2>${goals.length ? goals.map(groupGoalCard).join("") : `<p class="small muted" style="margin:4px 0 12px">Set a shared goal for this trip. Everyone on the trip is added, and each person updates their own amount.</p>`}
+    ${meIn ? `<button class="btn ${goals.length ? "sm" : "primary"}" data-group="trip-save" data-id="${esc(t.id)}">${goals.length ? "Start another goal" : "Start saving together"}</button>` : ""}</section>`;
+}
+function gtTripView(t) {
+  const mine = t.owner === mySocialId(), me = (GS.tmembers[t.id] || []).find((m) => m.user_id === mySocialId());
+  const people = [{ user_id: t.owner, status: "organizer" }, ...(GS.tmembers[t.id] || [])];
+  return `<button class="btn sm" data-group="back" style="margin-bottom:14px">← All group trips</button>
+  <div class="view-head"><div><div class="eyebrow">GROUP TRIP</div><h1>${esc(t.title)}</h1><p>${esc(t.country || "")}${t.country ? " · " : ""}${esc(groupDates(t.start_date, t.end_date))}</p></div></div>
+  ${GS.needsUpdate ? `<div class="banner">The shared plan and comments need the V4.7 database update in Supabase.</div>` : ""}
+  ${gtRsvp(t)}
+  <section class="panel gt-section"><h2>Who’s coming</h2><ul class="gt-people">${people.map((m) => `<li><span class="avatar sm">${esc(groupWho(m.user_id).charAt(0).toUpperCase())}</span><span class="grow">${esc(groupWho(m.user_id))}</span><span class="pill soft">${m.status === "organizer" ? "Organizer" : m.status === "going" ? "Going" : m.status === "declined" ? "Can’t make it" : "Invited"}</span>${mine && m.status !== "organizer" ? `<button class="iconbtn" data-group="remove-member" data-id="${esc(t.id)}" data-user="${esc(m.user_id)}" aria-label="Remove ${esc(groupWho(m.user_id))}">${icon("x")}</button>` : ""}</li>`).join("")}</ul>
+    ${mine ? `<button class="btn sm" data-group="invite-trip" data-id="${esc(t.id)}">Invite friends</button>` : ""}</section>
+  ${gtPlan(t)}${gtComments(t)}${gtSavings(t)}
+  <div class="row" style="gap:8px;margin-top:16px">${mine ? `<button class="btn sm" data-group="delete-trip" data-id="${esc(t.id)}">Delete group trip</button>` : me ? `<button class="btn sm" data-group="leave-trip" data-id="${esc(t.id)}">Leave this trip</button>` : ""}</div>`;
+}
+function gtItemForm(t, i) {
+  const n = gtDayCount(t);
+  openModal(`<div class="cf-compose"><h2>Edit plan item</h2><form id="cf-gitem-form" data-id="${esc(i.id)}" class="stack">
+    <label class="field">Day<select name="day">${[...Array(n).keys()].map((k) => k + 1).concat([0]).map((d) => `<option value="${d}" ${d === i.day_no ? "selected" : ""}>${esc(gtDayLabel(t, d))}</option>`).join("")}</select></label>
+    <label class="field">Time<input name="time" maxlength="20" value="${esc(i.time || "")}" placeholder="Optional"></label>
+    <label class="field">What<input name="text" maxlength="200" required value="${esc(i.text)}"></label>
+    <p id="cf-group-status" role="status" class="small"></p>
+    <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Save</button></div></form></div>`);
+}
+function gtSaveForm(t) {
+  openModal(`<div class="cf-compose"><h2>Start saving together</h2><p class="muted">Everyone on ${esc(t.title)} who hasn’t said they can’t make it is added. Each person updates their own amount.</p>
+  <form id="cf-tripsave-form" data-id="${esc(t.id)}" class="stack">
+  <label class="field">Goal name<input name="name" maxlength="60" value="${esc((t.title + " fund").slice(0, 60))}"></label>
+  <label class="field">Target amount (CAD)<input name="target" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Optional"></label>
+  <label class="field">Save by<input name="by" type="date" value="${esc(t.start_date || "")}"></label>
+  <p id="cf-group-status" role="status" class="small"></p>
+  <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Start saving</button></div></form></div>`);
+}
+function gtCopyForm(t) {
+  openModal(`<div class="cf-compose"><h2>Add stops from my trip</h2><p class="muted">Copies the day-by-day stops from one of your trips into this shared plan. Stops already in the plan aren’t added twice. Your notes, budget and Flight Log stay private.</p>
+  <form id="cf-gcopy-form" data-id="${esc(t.id)}" class="stack"><label class="field">Trip<select name="src">${S.trips.items.map((x) => `<option value="${esc(x.id)}" ${x.id === t.plan?.source ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label>
+  <p id="cf-group-status" role="status" class="small"></p>
+  <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Add stops</button></div></form></div>`);
+}
+async function gtAfter(id) { await gtLoadDetail(id); }
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-group]"); if (!b) return;
+  const a = b.dataset.group, id = b.dataset.id, sb = sbSocial();
+  const t = GS.trips.find((x) => x.id === (GS.open || id));
+  if (a === "open-trip") { e.stopImmediatePropagation(); e.preventDefault(); GS.open = id; window.scrollTo(0, 0); render(); gtLoadDetail(id); return; }
+  if (a === "back") { e.stopImmediatePropagation(); e.preventDefault(); GS.open = null; render(); return; }
+  if (a === "trip-mode" && t) { e.stopImmediatePropagation(); e.preventDefault(); const v = b.dataset.v === "1"; t.editable = v; render(); const r = await sb.from("shared_trips").update({ editable: v }).eq("id", t.id); if (r.error) { GS.error = /editable/.test(r.error.message || "") ? "This needs the V4.7 database update in Supabase." : r.error.message; t.editable = !v; render(); } return; }
+  if (a === "item-del" && t) { e.stopImmediatePropagation(); e.preventDefault(); if (!confirm("Remove this from the plan?")) return; const r = await sb.from("trip_plan_items").delete().eq("id", id); if (r.error) { GS.error = r.error.message; render(); } return gtAfter(t.id); }
+  if (a === "item-edit" && t) { e.stopImmediatePropagation(); e.preventDefault(); const i = (GS.items[t.id] || []).find((x) => x.id === id); if (i) gtItemForm(t, i); return; }
+  if (a === "comment-del" && t) { e.stopImmediatePropagation(); e.preventDefault(); if (!confirm("Delete this comment?")) return; await sb.from("trip_comments").delete().eq("id", id); return gtAfter(t.id); }
+  if (a === "trip-save" && t) { e.stopImmediatePropagation(); e.preventDefault(); return gtSaveForm(t); }
+  if (a === "copy-my-trip" && t) { e.stopImmediatePropagation(); e.preventDefault(); return gtCopyForm(t); }
+}, true);
+document.addEventListener("submit", async (e) => {
+  const f = e.target, sb = sbSocial();
+  const isOurs = f.matches('[data-group-form="item-add"],[data-group-form="comment-add"]') || ["cf-gitem-form", "cf-tripsave-form", "cf-gcopy-form"].includes(f.id);
+  if (!isOurs) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const fd = new FormData(f), t = GS.trips.find((x) => x.id === (GS.open || f.dataset.id)); if (!t) return;
+  const fail = (err) => { const st = f.querySelector("#cf-group-status"); const m = (err && err.message) || "Something went wrong."; if (st) st.textContent = m; else { GS.error = m; render(); } };
+  try {
+    if (f.dataset.groupForm === "item-add") {
+      const text = String(fd.get("text") || "").trim(); if (!text) return;
+      const r = await sb.from("trip_plan_items").insert({ trip_id: t.id, day_no: Number(f.dataset.day) || 0, time: String(fd.get("time") || "").trim() || null, text: text.slice(0, 200), position: (GS.items[t.id] || []).length });
+      if (r.error) throw r.error; return gtAfter(t.id);
+    }
+    if (f.dataset.groupForm === "comment-add") {
+      const body = String(fd.get("body") || "").trim(); if (!body) return;
+      const r = await sb.from("trip_comments").insert({ trip_id: t.id, body: body.slice(0, 500) }); if (r.error) throw r.error; return gtAfter(t.id);
+    }
+    if (f.id === "cf-gitem-form") {
+      const r = await sb.from("trip_plan_items").update({ day_no: Number(fd.get("day")) || 0, time: String(fd.get("time") || "").trim() || null, text: String(fd.get("text") || "").trim().slice(0, 200) }).eq("id", f.dataset.id);
+      if (r.error) throw r.error; closeModal(); return gtAfter(t.id);
+    }
+    if (f.id === "cf-tripsave-form") {
+      const target = fd.get("target") === "" ? null : Number(fd.get("target"));
+      const r = await sb.rpc("cf_start_trip_savings", { p_trip: t.id, p_name: String(fd.get("name") || ""), p_target: target, p_by: fd.get("by") || null });
+      if (r.error) throw r.error; closeModal(); await groupLoad(); return;
+    }
+    if (f.id === "cf-gcopy-form") {
+      const src = S.trips.items.find((x) => x.id === fd.get("src")); if (!src) return;
+      const have = new Set((GS.items[t.id] || []).map((i) => i.day_no + "|" + i.text.trim().toLowerCase()));
+      const rows = []; (groupPlanFrom(src).days || []).forEach((d, k) => (d.stops || []).forEach((s, j) => { const key = (k + 1) + "|" + s.text.trim().toLowerCase(); if (!have.has(key) && k < 60) { have.add(key); rows.push({ trip_id: t.id, day_no: k + 1, time: s.time || null, text: s.text.slice(0, 200), position: j }); } }));
+      if (rows.length) { const r = await sb.from("trip_plan_items").insert(rows); if (r.error) throw r.error; }
+      closeModal(); return gtAfter(t.id);
+    }
+  } catch (err) { fail(err); }
+}, true);
+
 V.together = function () {
   const tabs = `<div class="seg cf-social-tabs">${[['trips', 'Group trips'], ['goals', 'Saving together']].map(([k, l]) => `<button data-group="tab" data-tab="${k}" aria-pressed="${GS.tab === k}">${l}</button>`).join('')}</div>`;
   const head = `<div class="view-head"><div><div class="eyebrow">TRAVEL WITH YOUR CIRCLE</div><h1>Plan together</h1><p>Group trips and savings goals with your friends.</p></div></div>`;
   if (!sbSocial() || !mySocialId()) return head + '<div class="empty"><h3>Sign in to plan with friends</h3></div>';
   if (!GS.loaded && !GS.loading && !GS.error) setTimeout(groupLoad, 0);
+  if (GS.open) { const ot = GS.trips.find((x) => x.id === GS.open); if (ot) return (GS.error ? `<div class="banner">${esc(GS.error)}</div>` : '') + gtTripView(ot); if (GS.loaded) GS.open = null; }
   const needName = cfUsernameBanner();
   let body = '';
   if (GS.loading && !GS.loaded) body = '<p class="muted">Loading your group plans…</p>';
@@ -3346,7 +3528,8 @@ document.addEventListener('submit', async (e) => {
     return groupDo(async () => {
       const row = await socialCheck(await sb.from('shared_trips').insert({ owner: me, title, country: (String(fd.get('country') || '').trim() || src?.country || null), start_date: start, end_date: end, plan: src ? groupPlanFrom(src) : { days: [] } }).select('id').single());
       if (friends.length) await socialCheck(await sb.from('trip_members').insert(friends.map(u => ({ trip_id: row.id, user_id: u }))));
-      GS.tab = 'trips';
+      if (src) { const rows = []; (groupPlanFrom(src).days || []).forEach((d, k) => (d.stops || []).forEach((s2, j) => { if (k < 60) rows.push({ trip_id: row.id, day_no: k + 1, time: s2.time || null, text: s2.text.slice(0, 200), position: j }); })); if (rows.length) { const ri = await sb.from('trip_plan_items').insert(rows); if (ri.error && !/trip_plan_items/.test(ri.error.message || '')) throw ri.error; } }
+      GS.tab = 'trips'; GS.open = row.id; setTimeout(() => gtLoadDetail(row.id), 0);
     });
   }
   if (f.id === 'cf-goal-form') {
@@ -3384,6 +3567,16 @@ function cfWelcome() {
   if (!steps.length) return "";
   return `<div class="panel cf-welcome" style="padding:16px 18px;margin:16px 0"><strong>Welcome to Catching Flights</strong><p class="muted small" style="margin:4px 0 12px">A few quick things to make it yours.</p><div class="row" style="flex-wrap:wrap;gap:8px">${steps.join("")}</div></div>`;
 }
+
+/* Compose / edit postcard: "Send to" goes with the Direct option */
+document.addEventListener("change", (e) => {
+  const f = e.target.closest && e.target.closest("form"); if (!f) return;
+  const vis = f.querySelector('select[name="visibility"]'), to = f.querySelector('select[name="recipient"]'); if (!vis || !to) return;
+  if (e.target === to && to.value) vis.value = "direct";
+  if (e.target === vis && vis.value !== "direct") to.value = "";
+  const lab = to.closest("label"); if (lab) lab.style.display = vis.value === "direct" ? "" : "none";
+});
+new MutationObserver(() => { document.querySelectorAll('#modal-root form').forEach((f) => { const vis = f.querySelector('select[name="visibility"]'), to = f.querySelector('select[name="recipient"]'); if (!vis || !to || f.dataset.cfSendTo) return; f.dataset.cfSendTo = "1"; const lab = to.closest("label"); if (lab) lab.style.display = vis.value === "direct" || to.value ? "" : "none"; }); }).observe(document.body, { childList: true, subtree: true });
 /* ---------- Notifications ---------- */
 const NS = { items: [], unread: 0, loaded: false, loading: false, timer: null, error: "" };
 function notifWho(id) { return (SS.people[id] && (SS.people[id].display_name || SS.people[id].username)) || "Someone"; }
@@ -3402,17 +3595,19 @@ function notifText(n) {
     case "friend_accepted": return `${who} accepted your friend request`;
     case "trip_invite": return `${who} invited you to ${esc(d.title || "a group trip")}`;
     case "trip_rsvp": return `${who} ${d.status === "going" ? "is going on" : "can’t make it to"} ${esc(d.title || "your trip")}`;
+    case "trip_comment": return `${who} commented on ${esc(d.title || "your trip")}: “${esc(d.snippet || "")}”`;
+    case "trip_plan": return `${who} added to the plan for ${esc(d.title || "your trip")}: ${esc(d.snippet || "")}`;
     case "goal_invite": return `${who} added you to the savings goal ${esc(d.name || "")}`;
     case "goal_milestone": return Number(d.pct) >= 100 ? `${esc(d.name || "Your goal")} is fully saved: ${fmt(Number(d.total || 0))} of ${fmt(Number(d.target || 0))}` : `${esc(d.name || "Your goal")} is ${Number(d.pct)}% saved, ${fmt(Number(d.total || 0))} of ${fmt(Number(d.target || 0))}`;
     default: return "New activity";
   }
 }
-function notifIcon(kind) { return ({ postcard_like: icon("heart"), postcard_comment: icon("chat"), postcard_direct: icon("postcards"), friend_request: icon("together"), friend_accepted: icon("together"), trip_invite: icon("plane"), trip_rsvp: icon("plane") })[kind] || icon("money"); }
+function notifIcon(kind) { return ({ postcard_like: icon("heart"), postcard_comment: icon("chat"), postcard_direct: icon("postcards"), friend_request: icon("together"), friend_accepted: icon("together"), trip_invite: icon("plane"), trip_rsvp: icon("plane"), trip_comment: icon("chat"), trip_plan: icon("plane") })[kind] || icon("money"); }
 function notifLink(n) {
   if (n.kind === "postcard_direct") return { hash: "postcards", tab: "inbox" };
   if (n.kind.startsWith("postcard")) return { hash: "postcards", tab: "mine" };
   if (n.kind.startsWith("friend")) return { hash: "friends" };
-  if (n.kind.startsWith("trip")) return { hash: "together", gtab: "trips" };
+  if (n.kind.startsWith("trip")) return { hash: "together", gtab: "trips", ref: n.ref_id };
   return { hash: "together", gtab: "goals" };
 }
 /* Your own travel fund (stays on this device, never shared) */
@@ -3462,7 +3657,7 @@ V.notifications = function () {
   const local = notifLocal();
   const fresh = NS.items.filter((n) => !n.read_at).map((n) => n.id);
   if (fresh.length) setTimeout(notifMarkAllRead, 1500);
-  const row = (html, link, unread, id, when, kind) => `<li class="cf-notif${unread ? " unread" : ""}"><button class="cf-notif-main" data-act="notif-open" data-hash="${esc(link.hash)}" data-tab="${esc(link.tab || "")}" data-gtab="${esc(link.gtab || "")}"><span class="meicon">${kind === "fund" ? icon("money") : notifIcon(kind)}</span><span class="grow"><span>${html}</span>${when ? `<span class="muted small">${esc(when)}</span>` : ""}</span>${unread ? '<i class="cf-dot" aria-label="Unread"></i>' : ""}</button>${id ? `<button class="iconbtn" data-act="notif-del" data-id="${esc(id)}" aria-label="Dismiss">${icon("x")}</button>` : ""}</li>`;
+  const row = (html, link, unread, id, when, kind) => `<li class="cf-notif${unread ? " unread" : ""}"><button class="cf-notif-main" data-act="notif-open" data-hash="${esc(link.hash)}" data-tab="${esc(link.tab || "")}" data-gtab="${esc(link.gtab || "")}" data-ref="${esc(link.ref || "")}"><span class="meicon">${kind === "fund" ? icon("money") : notifIcon(kind)}</span><span class="grow"><span>${html}</span>${when ? `<span class="muted small">${esc(when)}</span>` : ""}</span>${unread ? '<i class="cf-dot" aria-label="Unread"></i>' : ""}</button>${id ? `<button class="iconbtn" data-act="notif-del" data-id="${esc(id)}" aria-label="Dismiss">${icon("x")}</button>` : ""}</li>`;
   const list = [...local.map((n) => row(n.text, n.link, false, "", "", "fund")), ...NS.items.map((n) => row(notifText(n), notifLink(n), !n.read_at, n.id, notifAgo(n.created_at), n.kind))];
   return `<div class="view-head"><div><div class="eyebrow">ACTIVITY</div><h1>Notifications</h1><p>Likes, comments, postcards, friend requests, group trips and savings milestones.</p></div></div>
   ${NS.error ? `<div class="banner">${esc(NS.error)}</div>` : ""}
@@ -3502,11 +3697,13 @@ function socialPostcard(p) {
     <div class="cf-postcard-actions"><button class="btn sm" data-social="like" data-id="${esc(p.id)}">♡ ${likes.length?likes.length:''} Like</button><button class="btn sm" data-social="comments" data-id="${esc(p.id)}">${icon('chat')} Comments</button>${mine?`<button class="btn sm" data-social="edit-post" data-id="${esc(p.id)}">⋯ Edit / privacy</button><button class="btn sm" data-social="delete-post" data-id="${esc(p.id)}">Delete</button>`:''}</div>${SS.commentOpen===p.id?`<div class="cf-comments">${(SS.comments[p.id]||[]).map(c=>`<div class="cf-comment"><strong>${esc(socialName(c.author_id))}</strong> ${esc(c.body)}${(mine||c.author_id===mySocialId())?` <button type="button" class="btn sm" data-social="delete-comment" data-id="${esc(c.id)}" data-post="${esc(p.id)}" aria-label="Delete comment">Delete</button>`:''}</div>`).join('')}<form data-social-form="comment" data-id="${esc(p.id)}"><input name="body" placeholder="Leave a kind note…" maxlength="500" required><button class="btn sm primary">Post</button></form></div>`:''}</article>`;
 }
 V.postcards = function() {
-  const t = SS.tab;
-  const list = SS.profile ? SS.feed.filter(p=>p.author_id===SS.profile.id && (p.visibility==='public'||p.author_id===mySocialId()||p.visibility==='friends'&&socialFriend(p.author_id))) : SS.feed.filter(p=>t==='mine' ? p.author_id===mySocialId()&&!p.recipient_id : t==='inbox' ? p.recipient_id===mySocialId() : t==='sent' ? p.author_id===mySocialId()&&!!p.recipient_id : !p.recipient_id && (t==='explore' ? p.visibility==='public' : p.author_id!==mySocialId()&&socialFriend(p.author_id)&&['public','friends'].includes(p.visibility)));
+  if (SS.tab === 'sent') { SS.tab = 'inbox'; SS.box = 'sent'; }
+  const t = SS.tab, box = SS.box === 'sent' ? 'sent' : 'received';
+  const list = SS.profile ? SS.feed.filter(p=>p.author_id===SS.profile.id && (p.visibility==='public'||p.author_id===mySocialId()||p.visibility==='friends'&&socialFriend(p.author_id))) : SS.feed.filter(p=>t==='mine' ? p.author_id===mySocialId()&&!p.recipient_id : t==='inbox' ? (box==='sent' ? p.author_id===mySocialId()&&!!p.recipient_id : p.recipient_id===mySocialId()) : !p.recipient_id && (t==='explore' ? p.visibility==='public' : p.author_id!==mySocialId()&&socialFriend(p.author_id)&&['public','friends'].includes(p.visibility)));
   const title = SS.profile ? `@${esc(SS.profile.username||'traveler')}` : 'Postcards';
   return `<div class="view-head"><div><div class="eyebrow">STORIES FROM EVERYWHERE</div><h1>${title}</h1><p>Little pieces of the world, sent with love.</p></div><button class="btn primary" data-social="compose">+ Create postcard</button></div>
-    ${SS.profile?`<div class="row" style="margin-bottom:18px"><button class="btn" data-social="back-feed">← Back to feed</button>${socialPerson(SS.profile)}</div>`:`<div class="seg cf-social-tabs">${[['explore','🌍 Explore'],['friends','♡ Friends'],['mine','My Collection'],['inbox','Inbox'],['sent','Sent']].map(([k,l])=>`<button data-social="feed-tab" data-tab="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`}
+    ${SS.profile?`<div class="row" style="margin-bottom:18px"><button class="btn" data-social="back-feed">← Back to feed</button>${socialPerson(SS.profile)}</div>`:`<div class="seg cf-social-tabs">${[['explore','Explore'],['friends','♡ Friends'],['mine','My Collection'],['inbox','Inbox']].map(([k,l])=>`<button data-social="feed-tab" data-tab="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`}
+    ${!SS.profile && t==='inbox' ? `<div class="seg cf-inbox-box" role="group" aria-label="Inbox filter" style="margin:10px 0 6px">${[['received','Received'],['sent','Sent']].map(([k,l])=>`<button data-social="inbox-box" data-box="${k}" aria-pressed="${box===k}">${l}</button>`).join('')}</div><p class="muted small" style="margin:0 0 12px">${box==='sent' ? 'Postcards you sent straight to a friend. Ones you shared with everyone or with friends are in My Collection.' : 'Postcards friends sent straight to you.'}</p>` : ''}
     ${SS.error?`<div class="banner">${esc(SS.error)}</div>`:''}${SS.notice?`<div class="banner">${esc(SS.notice)}</div>`:''}${SS.loading?'<p class="muted">Collecting postcards…</p>':list.length?`<div class="cf-postcard-feed">${list.map(socialPostcard).join('')}</div>`:`<div class="cf-social-empty"><span style="font-size:44px">💌</span><h2>No postcards here yet</h2><p>Every great story starts somewhere. Be the first to share a memory.</p><button class="btn primary" data-social="compose">Create a postcard</button></div>`}${SS.hasMore?'<div class="row" style="justify-content:center;margin:24px 0"><button class="btn primary" data-social="load-more">Load older postcards</button></div>':''}${!SS.profile?socialSettingsFooter():''}`;
 };
 async function socialSearch(q) {
@@ -3521,7 +3718,7 @@ async function socialSearch(q) {
 async function socialMutation(fn) { if(SS.busy)return; SS.busy=true; try { await fn(); await socialLoad(); } catch(e) { socialErr(e); } finally { SS.busy=false; } }
 async function socialCheck(r) { if(r.error)throw r.error; return r.data; }
 function socialCompose() {
-  openModal(`<div class="cf-compose"><div class="eyebrow">A MEMORY WORTH MAILING</div><h2>Write a postcard 💌</h2><p class="muted">A moment, a place, a little piece of your journey.</p><form id="cf-compose-form" class="stack"><label class="field">Destination<input name="destination" maxlength="100" placeholder="Lisbon, Portugal" required></label><label class="field">Travel photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic"></label><label class="field">Your message<textarea name="message" rows="5" maxlength="1500" required placeholder="Wish you were here…"></textarea></label><label class="field">Who can see this?<select name="visibility"><option value="private" ${cfPostcardDefault()==="private"?"selected":""}>🔒 Private · Just me</option><option value="friends" ${cfPostcardDefault()==="friends"?"selected":""}>♡ Friends only</option><option value="public" ${cfPostcardDefault()==="public"?"selected":""}>🌍 Public · Explore</option><option value="direct">💌 Send to a friend</option></select></label><label class="field">Send to (for direct postcards)<select name="recipient"><option value="">Choose a friend</option>${SS.friends.filter(f=>f.status==='accepted').map(f=>{const id=f.requester===mySocialId()?f.addressee:f.requester;return `<option value="${esc(id)}">${esc(socialName(id))}</option>`}).join('')}</select></label><p class="small muted">Direct postcards can only be sent to accepted friends.</p><p class="small" id="cf-compose-status" role="status"></p><div class="actions"><button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Publish postcard</button></div></form></div>`);
+  openModal(`<div class="cf-compose"><div class="eyebrow">A MEMORY WORTH MAILING</div><h2>Write a postcard 💌</h2><p class="muted">A moment, a place, a little piece of your journey.</p><form id="cf-compose-form" class="stack"><label class="field">Destination<input name="destination" maxlength="100" placeholder="Lisbon, Portugal" required></label><label class="field">Travel photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic"></label><label class="field">Your message<textarea name="message" rows="5" maxlength="1500" required placeholder="Wish you were here…"></textarea></label><label class="field">Who can see this?<select name="visibility"><option value="private" ${cfPostcardDefault()==="private"?"selected":""}>🔒 Private · Just me</option><option value="friends" ${cfPostcardDefault()==="friends"?"selected":""}>♡ Friends only</option><option value="public" ${cfPostcardDefault()==="public"?"selected":""}>🌍 Public · Explore</option><option value="direct">💌 Send to a friend</option></select></label><label class="field cf-send-to">Send to a friend<select name="recipient"><option value="">Choose a friend</option>${SS.friends.filter(f=>f.status==='accepted').map(f=>{const id=f.requester===mySocialId()?f.addressee:f.requester;return `<option value="${esc(id)}">${esc(socialName(id))}</option>`}).join('')}</select></label><p class="small muted">Direct postcards can only be sent to accepted friends.</p><p class="small" id="cf-compose-status" role="status"></p><div class="actions"><button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Publish postcard</button></div></form></div>`);
 }
 document.addEventListener('submit',async e=>{
   if(e.target.id==='cf-social-search') { e.preventDefault(); await socialSearch(new FormData(e.target).get('q').trim()); return; }
@@ -3554,17 +3751,17 @@ document.addEventListener('submit',async e=>{
     finally{btn.disabled=false;}
     return;
   }
-  if(e.target.id==='cf-edit-post-form'){e.preventDefault();const form=e.target,fd=new FormData(form),status=form.querySelector('#cf-edit-status'),btn=form.querySelector('[type=submit]');const visibility=fd.get('visibility'),recipient=fd.get('recipient');if(visibility==='direct'&&!recipient){status.textContent='Choose a friend for a direct postcard.';return;}btn.disabled=true;status.textContent='Saving…';try{const updated=await socialCheck(await sbSocial().from('cf_postcards').update({destination:String(fd.get('destination')).trim(),message:String(fd.get('message')).trim(),visibility,recipient_id:visibility==='direct'?recipient:null}).eq('id',form.dataset.id).eq('author_id',mySocialId()).select('id'));if(!updated?.length)throw Error('Update was not saved.');closeModal();SS.images={};await socialLoad();}catch(err){status.textContent=err.message||'Could not update postcard.';}finally{btn.disabled=false;}return;}
+  if(e.target.id==='cf-edit-post-form'){e.preventDefault();const form=e.target,fd=new FormData(form),status=form.querySelector('#cf-edit-status'),btn=form.querySelector('[type=submit]');const recipient=fd.get('recipient'),visibility=recipient?'direct':fd.get('visibility');if(visibility==='direct'&&!recipient){status.textContent='Choose a friend for a direct postcard.';return;}btn.disabled=true;status.textContent='Saving…';try{const updated=await socialCheck(await sbSocial().from('cf_postcards').update({destination:String(fd.get('destination')).trim(),message:String(fd.get('message')).trim(),visibility,recipient_id:visibility==='direct'?recipient:null}).eq('id',form.dataset.id).eq('author_id',mySocialId()).select('id'));if(!updated?.length)throw Error('Update was not saved.');closeModal();SS.images={};await socialLoad();}catch(err){status.textContent=err.message||'Could not update postcard.';}finally{btn.disabled=false;}return;}
   if(e.target.id!=='cf-compose-form')return;
   e.preventDefault(); const form=e.target, fd=new FormData(form), status=form.querySelector('#cf-compose-status'); const btn=form.querySelector('[type=submit]');
-  const vis=fd.get('visibility'), recipient=fd.get('recipient');
+  const recipient=fd.get('recipient'), vis=recipient?'direct':fd.get('visibility');
   if(vis==='direct'&&!recipient){status.textContent='Choose an accepted friend first.';return;}
   btn.disabled=true; status.textContent='Publishing your postcard…';let imagePath=null;
   try {
     const file=fd.get('photo');
     if(file&&file.size){if(file.size>10*1024*1024)throw Error('Choose an image under 10 MB.');const blob=await shrink(file);const ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';imagePath=`${mySocialId()}/${crypto.randomUUID()}.${ext}`;await socialCheck(await sbSocial().storage.from('postcards').upload(imagePath,blob,{contentType:blob.type||'image/jpeg'}));}
     const record={author_id:mySocialId(),destination:String(fd.get('destination')).trim(),message:String(fd.get('message')).trim(),visibility:vis==='direct'?'direct':vis,recipient_id:vis==='direct'?recipient:null,image_path:imagePath};
-    await socialCheck(await sbSocial().from('cf_postcards').insert(record));closeModal();SS.tab=vis==='direct'?'sent':vis==='private'?'mine':'explore';SS.profile=null;await socialLoad();location.hash='postcards';
+    await socialCheck(await sbSocial().from('cf_postcards').insert(record));closeModal();SS.tab=vis==='direct'?'inbox':vis==='private'?'mine':'explore';if(vis==='direct')SS.box='sent';SS.profile=null;await socialLoad();location.hash='postcards';
   }catch(err){
     if(imagePath){
       const cleanup=await sbSocial().storage.from('postcards').remove([imagePath]);
@@ -3625,7 +3822,8 @@ document.addEventListener('click',async e=>{
   if(a==='share-profile'){const url=cfMyProfileUrl();if(!url)return;if(navigator.share){try{await navigator.share({title:'My Catching Flights profile',url});}catch(err){if(err.name!=='AbortError')prompt('Copy profile link:',url);}}else{try{await navigator.clipboard.writeText(url);b.textContent='Link copied';}catch(err){prompt('Copy profile link:',url);}}return;}
   if(a==='load-more'){SS.feedLimit = Math.min(SS.feedLimit + 80, 999);await socialLoad();return;}
   if(a==='friends-tab'){SS.friendTab=b.dataset.tab;render();return;}
-  if(a==='feed-tab'){SS.tab=b.dataset.tab;SS.profile=null;SS.pendingProfile=null;if(location.hash.startsWith('#u/'))location.hash='postcards';else render();return;}
+  if(a==='inbox-box'){SS.box=b.dataset.box;render();return;}
+  if(a==='feed-tab'){if(b.dataset.tab==='inbox')SS.box='received';SS.tab=b.dataset.tab;SS.profile=null;SS.pendingProfile=null;if(location.hash.startsWith('#u/'))location.hash='postcards';else render();return;}
   if(a==='back-feed'){SS.profile=null;SS.pendingProfile=null;location.hash='postcards';render();return;}
   if(a==='flip'){SS.flipped=SS.flipped===id?null:id;render();return;}
   if(a==='compose'){socialCompose();return;}
