@@ -203,6 +203,7 @@
       user: { me: async () => ({ id: uid, name: "" }) }
     };
     window.claude = { use: async (name) => services[name] ?? null };
+    window.CFAccessToken = async () => { try { const r = await sb.auth.getSession(); return (r.data && r.data.session && r.data.session.access_token) || ""; } catch (e) { return ""; } };
     window.CFAccount = { email: session.user.email || "", signOut: async () => { await sb.auth.signOut(); location.reload(); } };
     const a = $("#cf-auth"); if (a) a.remove();
     window.CFBoot();

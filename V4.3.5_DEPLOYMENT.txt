@@ -1,0 +1,9 @@
+Catching Flights V4.3.5 profile settings patch.
+
+1. In Supabase SQL Editor, run PROFILE_SETTINGS_MIGRATION.sql. The earlier FINAL_DATABASE_MIGRATION.sql must already have been applied.
+2. Upload website files from this folder into the GitHub repository root (not the folder itself).
+3. Verify display name and username save, profile link copy and open using a second signed-in account, exact username search, and email discovery on/off.
+4. Verify existing postcard privacy changes.
+
+Do not rerun SETUP_SUPABASE.sql. No database migration is applied automatically by GitHub or Netlify.
+This release is syntax checked but has not been tested against your live database.

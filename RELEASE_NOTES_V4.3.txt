@@ -21,3 +21,22 @@ V4.3.1 (review fixes):
 V4.3.2:
 - Replaced the arrow character on "Explore your dreams" with a drawn icon so iPhone and iPad don't show it as an emoji.
 - Service-worker cache name cf-v432.
+
+V4.4:
+- Plan together: group trips and shared savings goals (see V4.4_DEPLOYMENT.txt).
+- First-time username save creates the profile.
+- Service-worker cache name cf-v44.
+
+V4.4.1:
+- Profile & privacy settings now load your profile before opening. Before, opening it from the Me page without visiting Friends or Postcards first showed a blank username and no profile link, even when you had one.
+- Service-worker cache name cf-v441.
+
+V4.4.3: see V4.4.3_DEPLOYMENT.txt
+
+V4.4.4: see V4.4.4_DEPLOYMENT.txt
+
+V4.4.5: see V4.4.5_DEPLOYMENT.txt
+
+V4.4.6: see V4.4.6_DEPLOYMENT.txt
+
+V4.4.7: Map removed from the menu; it stays in Memories > Map and on Passport.
