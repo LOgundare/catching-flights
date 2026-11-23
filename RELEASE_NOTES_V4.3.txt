@@ -40,3 +40,5 @@ V4.4.5: see V4.4.5_DEPLOYMENT.txt
 V4.4.6: see V4.4.6_DEPLOYMENT.txt
 
 V4.4.7: Map removed from the menu; it stays in Memories > Map and on Passport.
+
+V4.5: notifications and friend request fix (see V4.5_DEPLOYMENT.txt)

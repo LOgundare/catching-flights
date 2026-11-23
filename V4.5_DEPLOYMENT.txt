@@ -1,0 +1,20 @@
+Catching Flights V4.5: notifications + friend request fix
+
+Supabase > SQL Editor (each is safe to run more than once):
+1. FRIEND_REQUEST_FIX.sql  -- run now. Friend requests fail on the live site with "permission denied for table friendships". This fixes it without a deploy.
+2. V4.5_NOTIFICATIONS.sql  -- run before deploying V4.5. Creates the notifications table and the triggers that fill it.
+(PROFILE_CREATE_FIX.sql and V4.4.3_DATABASE_UPDATE.sql are already done.)
+
+Deploy: upload the CONTENTS of this folder to the test branch (free), check it, then merge to main (15 credits).
+
+New in V4.5:
+- Bell in the top bar with an unread count. It also shows the count on the home screen icon where the phone allows it.
+- Notifications page: likes, comments (with a preview), postcards sent to you, friend requests and acceptances, group trip invites and replies, savings goal invites, and shared goals passing 50%, 75%, 90% and 100%.
+- Your own travel fund: a note when you pass 75% and when you reach it (worked out on your device, never shared).
+- Tap a notification to jump to the right page; dismiss one or clear all. Opening the page marks them read.
+- Checks for new notifications every minute while the app is open, and when you come back to it.
+- Repeat likes from the same person don't stack up. Notifications older than 90 days are cleared automatically.
+- Notifications are created only by the database, so nobody can send fake ones, and each person sees only their own.
+- Friend requests from the app now send only who the request is to (works with or without FRIEND_REQUEST_FIX.sql).
+
+Tested locally against a copy of the database with every migration: each notification type, repeats, milestones, and that strangers can't read, mark or forge anyone's notifications.

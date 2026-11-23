@@ -708,6 +708,20 @@ textarea.journal { min-height: 140px; font-size: 16px; line-height: 1.6; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Map: stats, controls, country card */
+
+/* Notifications */
+.cf-topright{display:flex;align-items:center;gap:10px}
+.cf-bell{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--surface);border:1px solid var(--surface-border,var(--line));backdrop-filter:blur(18px);box-shadow:var(--shadow-sm);color:var(--ink)}
+.cf-bell[hidden]{display:none}
+.cf-bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cf-bell-badge{position:absolute;top:4px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700}
+.cf-bell-badge[hidden]{display:none}
+.cf-notif-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cf-notif{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--surface-border,var(--line));border-radius:16px;padding:6px 8px 6px 6px}
+.cf-notif.unread{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
+.cf-notif-main{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.cf-notif-main .grow{display:grid;gap:2px;min-width:0}
+.cf-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
 @media (max-width:700px){.cf-passport-cols .cf-docs-col{order:-1}}
 .map-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 14px}
 .map-stats>div{background:var(--surface);border:1px solid var(--surface-border,var(--line));border-radius:16px;padding:12px 10px;text-align:center}
@@ -832,7 +846,7 @@ main{max-width:1390px!important;padding-top:100px!important}
 <link rel="stylesheet" href="social.css">
 </head>
 <body>
-<header class="cf-topbar"><button type="button" class="cf-menu-toggle" id="cf-menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="cf-drawer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><span class="cf-topbrand">Catching <em>Flights.</em> <span>✦</span></span></header>
+<header class="cf-topbar"><button type="button" class="cf-menu-toggle" id="cf-menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="cf-drawer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><span class="cf-topright"><a id="cf-bell" class="cf-bell" href="#notifications" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="cf-bell-badge" id="cf-bell-badge" hidden></span></a><span class="cf-topbrand">Catching <em>Flights.</em> <span>✦</span></span></span></header>
 <div class="cf-drawer-scrim" id="cf-drawer-scrim" aria-hidden="true"></div>
 <aside class="cf-drawer" id="cf-drawer" aria-label="Main navigation" aria-hidden="true" inert><div class="cf-drawer-header"><strong>Catching <em>Flights.</em></strong><button class="cf-close" type="button" id="cf-menu-close" aria-label="Close navigation">×</button></div><nav class="cf-drawer-links" id="cf-drawer-links" aria-label="Sections"></nav><div class="cf-drawer-footer"><span>✧</span> Collect moments. Chase horizons.<br><small>THE WORLD IS YOURS TO DISCOVER</small></div></aside>
 <div class="app">
@@ -1079,7 +1093,7 @@ function route() {
     if (h !== 'postcards') SS.profile = null;
   }
   if (h === "map") { UI.memTab = "map"; h = "memories"; }
-  UI.view = VIEWS.some(([k]) => k === h) ? h : "home";
+  UI.view = VIEWS.some(([k]) => k === h) || h === "notifications" ? h : "home";
   if (UI.view !== "trips") UI.tripId = null;
   closeCFMenu();
   render();
@@ -2871,6 +2885,9 @@ const ACT = {
   "del-goal": (el) => { const id = el.dataset.id; openModal(`<h2>Delete this goal?</h2><p class="muted">Everyone in it loses the shared progress.</p><div class="actions"><button class="btn ghost" data-act="close-modal">Keep it</button><button class="btn accent" data-act="del-goal-yes" data-id="${id}">Delete</button></div>`); },
   "del-goal-yes": (el) => { sharedDelete("goals", el.dataset.id); SH.goals = SH.goals.filter((g) => g.id !== el.dataset.id); closeModal(); render(); },
   "edit-nick": () => { const m = memberOf(me()) || {}; openModal(`<h2>Your name in Catching Flights</h2><form class="stack" data-form="nickname"><label class="field" for="nick">Name friends see<input id="nick" name="nick" required maxlength="30" value="${esc(m.nickname || "")}"></label><div class="actions"><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`); },
+  "notif-open": (el) => { const h = el.dataset.hash; if (el.dataset.tab) { SS.tab = el.dataset.tab; SS.profile = null; } if (el.dataset.gtab) GS.tab = el.dataset.gtab; if (location.hash === "#" + h) route(); else location.hash = h; },
+  "notif-del": async (el) => { const id = el.dataset.id; NS.items = NS.items.filter((n) => n.id !== id); NS.unread = NS.items.filter((n) => !n.read_at).length; notifBadge(); render(); try { await sbSocial().from("cf_notifications").delete().eq("id", id); } catch (e) {} },
+  "notif-clear": async () => { if (!confirm("Clear all notifications?")) return; const ids = NS.items.map((n) => n.id); NS.items = []; NS.unread = 0; notifBadge(); render(); try { await sbSocial().from("cf_notifications").delete().in("id", ids); } catch (e) {} },
   "map-layer": (el) => { if (UI.view === "passport") UI.passLayer = el.dataset.layer; else UI.mapLayer = el.dataset.layer; mapPaint(); },
   "map-card-close": (el) => { const b = $("#" + (el.dataset.box || "map-card")); if (b) b.innerHTML = ""; if (window.d3) d3.selectAll("#mapsvg path.country, #visasvg path.country").classed("selected", false); },
   "map-visited": (el) => { openModal(visitForm()); const i = $("#vf-country"); if (i) i.value = el.dataset.country; },
@@ -3341,6 +3358,91 @@ document.addEventListener('submit', async (e) => {
   }
 }, true);
 
+/* ---------- Notifications ---------- */
+const NS = { items: [], unread: 0, loaded: false, loading: false, timer: null, error: "" };
+function notifWho(id) { return (SS.people[id] && (SS.people[id].display_name || SS.people[id].username)) || "Someone"; }
+function notifAgo(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + "m"; if (s < 86400) return Math.floor(s / 3600) + "h";
+  if (s < 604800) return Math.floor(s / 86400) + "d"; return new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+}
+function notifText(n) {
+  const who = `<strong>${esc(notifWho(n.actor_id))}</strong>`, d = n.data || {};
+  switch (n.kind) {
+    case "postcard_like": return `${who} liked your postcard from ${esc(d.destination || "your trip")}`;
+    case "postcard_comment": return `${who} commented on your ${esc(d.destination || "")} postcard: “${esc(d.snippet || "")}”`;
+    case "postcard_direct": return `${who} sent you a postcard from ${esc(d.destination || "somewhere lovely")}`;
+    case "friend_request": return `${who} wants to be friends`;
+    case "friend_accepted": return `${who} accepted your friend request`;
+    case "trip_invite": return `${who} invited you to ${esc(d.title || "a group trip")}`;
+    case "trip_rsvp": return `${who} ${d.status === "going" ? "is going on" : "can’t make it to"} ${esc(d.title || "your trip")}`;
+    case "goal_invite": return `${who} added you to the savings goal ${esc(d.name || "")}`;
+    case "goal_milestone": return Number(d.pct) >= 100 ? `${esc(d.name || "Your goal")} is fully saved: ${fmt(Number(d.total || 0))} of ${fmt(Number(d.target || 0))}` : `${esc(d.name || "Your goal")} is ${Number(d.pct)}% saved, ${fmt(Number(d.total || 0))} of ${fmt(Number(d.target || 0))}`;
+    default: return "New activity";
+  }
+}
+function notifIcon(kind) { return ({ postcard_like: icon("heart"), postcard_comment: icon("chat"), postcard_direct: icon("postcards"), friend_request: icon("together"), friend_accepted: icon("together"), trip_invite: icon("plane"), trip_rsvp: icon("plane") })[kind] || icon("money"); }
+function notifLink(n) {
+  if (n.kind === "postcard_direct") return { hash: "postcards", tab: "inbox" };
+  if (n.kind.startsWith("postcard")) return { hash: "postcards", tab: "mine" };
+  if (n.kind.startsWith("friend")) return { hash: "friends" };
+  if (n.kind.startsWith("trip")) return { hash: "together", gtab: "trips" };
+  return { hash: "together", gtab: "goals" };
+}
+/* Your own travel fund (stays on this device, never shared) */
+function notifLocal() {
+  const out = []; const f = (S.money && S.money.fund) || {};
+  const goal = num(f.goalAmount), saved = num(f.saved);
+  if (goal > 0) {
+    const pct = Math.floor(saved / goal * 100);
+    if (pct >= 100) out.push({ id: "local-fund", local: true, kind: "fund", text: `You’ve reached your ${esc(f.goalName || "travel fund")} goal: ${fmt(saved)} saved. Time to book something.`, link: { hash: "money" } });
+    else if (pct >= 75) out.push({ id: "local-fund", local: true, kind: "fund", text: `You’re ${pct}% of the way to your ${esc(f.goalName || "travel fund")} goal. ${fmt(goal - saved)} to go.`, link: { hash: "money" } });
+  }
+  return out;
+}
+async function notifLoad(quiet) {
+  const sb = sbSocial(); if (!sb || !mySocialId() || NS.loading) return;
+  NS.loading = true;
+  try {
+    const r = await sb.from("cf_notifications").select("id,actor_id,kind,ref_id,data,created_at,read_at").order("created_at", { ascending: false }).limit(60);
+    if (r.error) throw r.error;
+    NS.items = r.data || [];
+    await socialProfiles(NS.items.map((n) => n.actor_id).filter(Boolean));
+    NS.unread = NS.items.filter((n) => !n.read_at).length; NS.loaded = true; NS.error = "";
+  } catch (e) { NS.error = /cf_notifications/.test((e && e.message) || "") ? "Notifications need the V4.5 database update in Supabase." : "Couldn’t load notifications."; }
+  finally { NS.loading = false; notifBadge(); if (UI.view === "notifications" && !quiet) render(); }
+}
+function notifBadge() {
+  const b = $("#cf-bell-badge"), bell = $("#cf-bell");
+  if (bell) bell.hidden = !(sbSocial() && mySocialId());
+  if (b) { b.hidden = !NS.unread; b.textContent = NS.unread > 9 ? "9+" : String(NS.unread); }
+  if (bell) bell.setAttribute("aria-label", NS.unread ? `Notifications, ${NS.unread} unread` : "Notifications");
+  try { if (navigator.setAppBadge) NS.unread ? navigator.setAppBadge(NS.unread) : navigator.clearAppBadge(); } catch (e) {}
+}
+function notifStart() {
+  if (NS.timer || !sbSocial() || !mySocialId()) return;
+  notifLoad(true);
+  NS.timer = setInterval(() => { if (document.visibilityState === "visible") notifLoad(true).then(() => { if (UI.view === "notifications") render(); }); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") notifLoad(true).then(() => { if (UI.view === "notifications") render(); }); });
+}
+async function notifMarkAllRead() {
+  const ids = NS.items.filter((n) => !n.read_at).map((n) => n.id); if (!ids.length) return;
+  const now = new Date().toISOString();
+  NS.items.forEach((n) => { if (!n.read_at) n.read_at = now; }); NS.unread = 0; notifBadge();
+  try { await sbSocial().from("cf_notifications").update({ read_at: now }).in("id", ids); } catch (e) {}
+}
+V.notifications = function () {
+  if (!NS.loaded && !NS.loading) setTimeout(() => notifLoad(), 0);
+  const local = notifLocal();
+  const fresh = NS.items.filter((n) => !n.read_at).map((n) => n.id);
+  if (fresh.length) setTimeout(notifMarkAllRead, 1500);
+  const row = (html, link, unread, id, when, kind) => `<li class="cf-notif${unread ? " unread" : ""}"><button class="cf-notif-main" data-act="notif-open" data-hash="${esc(link.hash)}" data-tab="${esc(link.tab || "")}" data-gtab="${esc(link.gtab || "")}"><span class="meicon">${kind === "fund" ? icon("money") : notifIcon(kind)}</span><span class="grow"><span>${html}</span>${when ? `<span class="muted small">${esc(when)}</span>` : ""}</span>${unread ? '<i class="cf-dot" aria-label="Unread"></i>' : ""}</button>${id ? `<button class="iconbtn" data-act="notif-del" data-id="${esc(id)}" aria-label="Dismiss">${icon("x")}</button>` : ""}</li>`;
+  const list = [...local.map((n) => row(n.text, n.link, false, "", "", "fund")), ...NS.items.map((n) => row(notifText(n), notifLink(n), !n.read_at, n.id, notifAgo(n.created_at), n.kind))];
+  return `<div class="view-head"><div><div class="eyebrow">ACTIVITY</div><h1>Notifications</h1><p>Likes, comments, postcards, friend requests, group trips and savings milestones.</p></div></div>
+  ${NS.error ? `<div class="banner">${esc(NS.error)}</div>` : ""}
+  ${NS.loading && !NS.loaded ? '<p class="muted">Loading…</p>' : list.length ? `<ul class="cf-notif-list">${list.join("")}</ul>${NS.items.length ? `<div class="row" style="margin-top:14px"><button class="btn sm" data-act="notif-clear">Clear all</button></div>` : ""}` : '<div class="empty"><h3>You’re all caught up</h3><p class="muted">When friends like or comment on your postcards, invite you to a trip, or your savings hit a milestone, it shows up here.</p></div>'}`;
+};
+
 V.friends = function() {
   const tab = SS.friendTab;
   const related = SS.friends.map(f => SS.people[f.requester === mySocialId()?f.addressee:f.requester]).filter(Boolean);
@@ -3502,7 +3604,7 @@ document.addEventListener('click',async e=>{
   if(a==='delete-comment'){if(!confirm('Delete this comment?'))return;await socialMutation(async()=>{const r=await sbSocial().from('cf_postcard_comments').delete().eq('id',id).select('id');await socialCheck(r);if(!r.data||!r.data.length)throw Error('You can only delete your own comments or comments on your postcards. If this is your postcard, run the V4.4.3 database update in Supabase.');await socialComments(b.dataset.post);});return;}
   if(a==='copy-profile'){const url=cfMyProfileUrl();if(!url)return;try{await navigator.clipboard.writeText(url);b.textContent='Link copied';}catch(err){prompt('Copy your profile link:',url);}return;}
   if(a==='profile'){const p=SS.people[id];if(!p)return;SS.profile=p;SS.tab='explore';if(p.username){location.hash='u/'+encodeURIComponent(p.username);}else{location.hash='postcards';render();}return;}
-  if(a==='request')return socialMutation(async()=>{await socialCheck(await sbSocial().from('friendships').insert({requester:mySocialId(),addressee:id,status:'pending'}));});
+  if(a==='request')return socialMutation(async()=>{await socialCheck(await sbSocial().from('friendships').insert({addressee:id}));});
   if(a==='accept')return socialMutation(async()=>{const f=socialRelation(id);if(!f||f.addressee!==mySocialId())return;await socialCheck(await sbSocial().from('friendships').update({status:'accepted'}).eq('requester',f.requester).eq('addressee',f.addressee).eq('status','pending'));});
   if(a==='remove'){if(!confirm('Remove this friendship or request?'))return;return socialMutation(async()=>{const f=socialRelation(id);if(f)await socialCheck(await sbSocial().from('friendships').delete().eq('requester',f.requester).eq('addressee',f.addressee));});}
   if(a==='comments'){SS.commentOpen=SS.commentOpen===id?null:id;if(SS.commentOpen)try{await socialComments(id);}catch(err){SS.error=err.message;}render();return;}
@@ -3557,7 +3659,7 @@ dl.innerHTML = [...COUNTRY.values()].map((f) => f.properties.name).sort().map((n
 document.addEventListener("click", (e) => { const a = e.target.closest('a.navbtn[href="#trips"]'); if (a && UI.view === "trips" && UI.tripId) { UI.tripId = null; render(); } });
 function start(snap) { if (snap && snap.memTab) UI.memTab = snap.memTab; if (snap && snap.tripId) UI.tripId = snap.tripId; route(); connect(); }
 if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({ memTab: UI.memTab, tripId: UI.tripId }));
-window.CFBoot = () => { window.CFBooted = true; start({}); };
+window.CFBoot = () => { window.CFBooted = true; start({}); let tries = 0; const go = () => { if (sbSocial() && mySocialId()) { notifStart(); notifBadge(); } else if (++tries < 30) setTimeout(go, 1000); }; setTimeout(go, 800); };
 window.CFRerender = () => scheduleRender();
 })();
 </script>
