@@ -708,6 +708,7 @@ textarea.journal { min-height: 140px; font-size: 16px; line-height: 1.6; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Map: stats, controls, country card */
+@media (max-width:700px){.cf-passport-cols .cf-docs-col{order:-1}}
 .map-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 14px}
 .map-stats>div{background:var(--surface);border:1px solid var(--surface-border,var(--line));border-radius:16px;padding:12px 10px;text-align:center}
 .map-stats strong{display:block;font-family:var(--display);font-style:var(--display-style);font-weight:var(--display-weight);font-size:clamp(22px,4.6vw,30px);line-height:1.1}
@@ -1054,7 +1055,7 @@ function reach(cost) {
 }
 
 /* ---------- nav ---------- */
-const VIEWS = [["home", "Home"], ["dreams", "Dreams"], ["trips", "Trips"], ["postcards", "Postcards"], ["friends", "Friends"], ["together", "Plan together"], ["passport", "Passport"], ["memories", "Memories"], ["money", "Money"], ["me", "Me"]];
+const VIEWS = [["home", "Home"], ["dreams", "Dreams"], ["trips", "Trips"], ["postcards", "Postcards"], ["friends", "Friends"], ["together", "Plan together"], ["map", "Map"], ["passport", "Passport"], ["memories", "Memories"], ["money", "Money"], ["me", "Me"]];
 const NAV = [["home", "Home"], ["dreams", "Dreams"], ["trips", "Trips"], ["postcards", "Postcards"], ["friends", "Friends"], ["me", "Me"]];
 const ME_VIEWS = ["me", "passport", "money"];
 function renderNav() {
@@ -1128,7 +1129,7 @@ function render() {
   const back = ["passport", "money"].includes(UI.view) ? `<div class="row" style="margin-bottom:4px"><a class="btn ghost" href="#me" style="padding-left:0">${icon("back")} Me</a></div>` : UI.view === "memories" ? `<div class="row" style="margin-bottom:4px"><a class="btn ghost" href="#home" style="padding-left:0">${icon("back")} Home</a></div>` : "";
   main.innerHTML = banner + `<div class="fade-in">${back}${V[UI.view]()}</div>`;
   if (UI.view === "map" || (UI.view === "memories" && UI.memTab === "map")) drawMap();
-  if (UI.view === "passport") drawVisaMap();
+  if (UI.view === "passport") drawMap();
   updateRewardsOutputs();
   updateMoneyOutputs();
 }
@@ -1588,7 +1589,8 @@ function tripBudgetNote(t) {
 /* Map */
 const MAP_CONTINENTS = (() => { const g = {"Africa":["Zimbabwe","Zambia","Saint Helena","Uganda","Tunisia","Togo","Tanzania","eSwatini","S. Sudan","Sudan","South Africa","Somalia","Somaliland","Sierra Leone","Seychelles","Senegal","São Tomé and Principe","Rwanda","Nigeria","Niger","Namibia","Mozambique","Morocco","W. Sahara","Mauritius","Mauritania","Mali","Malawi","Madagascar","Libya","Liberia","Lesotho","Kenya","Guinea-Bissau","Guinea","Ghana","Gambia","Gabon","Ethiopia","Eritrea","Eq. Guinea","Egypt","Djibouti","Côte d'Ivoire","Dem. Rep. Congo","Congo","Comoros","Chad","Central African Rep.","Cabo Verde","Cameroon","Burundi","Burkina Faso","Botswana","Benin","Angola","Algeria"],"Asia":["Yemen","Vietnam","Uzbekistan","Br. Indian Ocean Ter.","United Arab Emirates","Turkmenistan","Turkey","Timor-Leste","Thailand","Tajikistan","Taiwan","Syria","Sri Lanka","South Korea","Singapore","Saudi Arabia","Qatar","Philippines","Pakistan","Oman","North Korea","Nepal","Mongolia","Maldives","Malaysia","Lebanon","Laos","Kyrgyzstan","Kuwait","Kazakhstan","Jordan","Japan","Israel","Palestine","Iraq","Iran","Indonesia","India","Georgia","N. Cyprus","Cyprus","China","Macao","Hong Kong","Cambodia","Myanmar","Brunei","Bhutan","Bangladesh","Bahrain","Azerbaijan","Indian Ocean Ter.","Armenia","Afghanistan","Siachen Glacier"],"South America":["Venezuela","Uruguay","S. Geo. and the Is.","Falkland Is.","Suriname","Peru","Paraguay","Guyana","Ecuador","Colombia","Chile","Brazil","Bolivia","Argentina"],"Europe":["Vatican","Jersey","Guernsey","Isle of Man","United Kingdom","Ukraine","Switzerland","Sweden","Spain","Slovakia","Slovenia","Serbia","San Marino","Russia","Romania","Portugal","Poland","Norway","Netherlands","Montenegro","Moldova","Monaco","Malta","Macedonia","Luxembourg","Lithuania","Liechtenstein","Latvia","Kosovo","Italy","Ireland","Iceland","Hungary","Greece","Germany","France","Åland","Finland","Estonia","Faeroe Is.","Denmark","Czechia","Croatia","Bulgaria","Bosnia and Herz.","Belgium","Belarus","Austria","Andorra","Albania"],"Oceania":["Vanuatu","Micronesia","Marshall Is.","N. Mariana Is.","Guam","American Samoa","Pitcairn Is.","Tonga","Solomon Is.","Samoa","Papua New Guinea","Palau","New Zealand","Niue","Cook Is.","Nauru","Kiribati","Wallis and Futuna Is.","Fr. Polynesia","New Caledonia","Fiji","Australia","Norfolk Island","Ashmore and Cartier Is."],"North America":["U.S. Virgin Is.","Puerto Rico","United States of America","Anguilla","Cayman Is.","Bermuda","British Virgin Is.","Turks and Caicos Is.","Montserrat","Trinidad and Tobago","St. Vin. and Gren.","Saint Lucia","St. Kitts and Nevis","Panama","Nicaragua","Aruba","Curaçao","Mexico","Jamaica","Honduras","Haiti","Guatemala","Grenada","St. Pierre and Miquelon","St-Martin","St-Barthélemy","El Salvador","Dominican Rep.","Dominica","Greenland","Cuba","Costa Rica","Canada","Belize","Barbados","Bahamas","Antigua and Barb.","Sint Maarten"],"Antarctica":["Fr. S. Antarctic Lands","Heard I. and McDonald Is.","Antarctica"]}; const m = {}; Object.entries(g).forEach(([c, list]) => list.forEach((n) => { m[n] = c; })); return m; })();
 /* ---------- Map: layers, tap-a-country card, search, stats ---------- */
-const MAP_LAYERS = [["travel", "My travels"], ["CA", "Canadian passport"], ["NG", "Nigerian passport"], ["advisory", "Advisories"]];
+const MAP_LAYERS = [["travel", "My travels"], ["best", "Both passports"], ["CA", "Canadian passport"], ["NG", "Nigerian passport"], ["advisory", "Advisories"]];
+function mapLayerNow() { return UI.view === "passport" ? (UI.passLayer || "best") : (UI.mapLayer || "travel"); }
 const MAP_VISA_COLORS = { free: "#3E9B6B", arrival: "#3F8FBF", apply: "#D9922E", none: "#C9424B", home: "var(--accent)" };
 const MAP_ADV_COLORS = ["#3E9B6B", "#E0B33A", "#D9822E", "#C9424B"];
 function mapVisaCat(code) { return code === 0 || code === 2 ? "free" : code === 1 ? "arrival" : code === 3 || code === 4 ? "apply" : code === 5 ? "none" : code === -1 ? "home" : null; }
@@ -1597,8 +1599,8 @@ function mapVisaText(code, days) {
   return code === 0 ? `Visa-free${d}` : code === 2 ? `Visa-free with an ETA${d}` : code === 1 ? `Visa on arrival${d}` : code === 3 ? "eVisa online before you go" : code === 4 ? "Visa needed before you go" : code === 5 ? "No entry" : code === -1 ? "Home country" : "No data";
 }
 function mapLayersFor() {
-  const pp = S.prefs.passports || [];
-  return MAP_LAYERS.filter(([k]) => k === "travel" || k === "advisory" || pp.includes(k));
+  const pp = (S.prefs.passports || []).filter((p) => supportedVisaPassports.has(p));
+  return MAP_LAYERS.filter(([k]) => k === "travel" || k === "advisory" || (k === "best" ? pp.length > 1 : pp.includes(k)));
 }
 function mapNiceName(atlas) { const r = VISA_BY_ATLAS.get(atlas); return r ? r.name : atlas; }
 function mapStats() {
@@ -1607,22 +1609,16 @@ function mapStats() {
   const dreamCountries = new Set(S.places.items.filter((p) => p.status !== "visited" && p.country).map((p) => canonCountry(p.country)));
   return { visited: visited.size, continents: continents.size, pct: Math.min(100, Math.round(visited.size / 195 * 100)), dreams: dreamCountries.size };
 }
-V.map = function () {
-  const st = mapStats();
-  const dreams = S.places.items.filter((p) => p.status !== "visited");
-  if (!mapLayersFor().some(([k]) => k === UI.mapLayer)) UI.mapLayer = "travel";
+function mapBlock() {
+  const layers = mapLayersFor();
+  if (UI.view === "passport") { if (!layers.some(([k]) => k === UI.passLayer)) UI.passLayer = layers.some(([k]) => k === "best") ? "best" : (layers.find(([k]) => k !== "travel" && k !== "advisory") || ["advisory"])[0]; }
+  else if (!layers.some(([k]) => k === UI.mapLayer)) UI.mapLayer = "travel";
+  const cur = mapLayerNow();
   return `
-  <div class="view-head"><div><h1>Map</h1><p>${st.visited} ${st.visited === 1 ? "country" : "countries"} visited · ${dreams.length} dream ${dreams.length === 1 ? "place" : "places"} pinned</p></div></div>
-  <div class="map-stats" aria-label="Your travel stats">
-    <div><strong>${st.visited}</strong><span>${st.visited === 1 ? "country" : "countries"}</span></div>
-    <div><strong>${st.continents}<small> / 6</small></strong><span>continents</span></div>
-    <div><strong>${st.pct}%</strong><span>of the world</span></div>
-    <div><strong>${st.dreams}</strong><span>dream ${st.dreams === 1 ? "country" : "countries"}</span></div>
-  </div>
   <div class="map-controls">
-    <label class="map-search">${icon("search")}<span class="sr-only">Find a country</span><input id="map-search" list="map-countries" placeholder="Find a country" autocomplete="off" enterkeyhint="search"></label>
+    <label class="map-search">${icon("search")}<span class="sr-only">Find a country</span><input id="map-search" list="map-countries" placeholder="Find a country on the map" autocomplete="off" enterkeyhint="search"></label>
     <datalist id="map-countries">${[...new Set(WORLD.features.map((f) => mapNiceName(f.properties.name)))].sort().map((n) => `<option value="${esc(n)}"></option>`).join("")}</datalist>
-    <div class="seg map-layers" role="group" aria-label="Map view">${mapLayersFor().map(([k, l]) => `<button data-act="map-layer" data-layer="${k}" aria-pressed="${UI.mapLayer === k}">${l}</button>`).join("")}</div>
+    <div class="seg map-layers" role="group" aria-label="Map view">${layers.map(([k, l]) => `<button data-act="map-layer" data-layer="${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>
   </div>
   <div class="mapwrap" id="mapwrap">
     <svg id="mapsvg" viewBox="0 0 960 500" role="img" aria-label="World map. Tap a country for details."></svg>
@@ -1635,18 +1631,33 @@ V.map = function () {
   <div class="legend" id="map-legend"></div>
   <div id="map-card" aria-live="polite"></div>
   <p class="muted small">Tap any country for visas, advisories and your plans there. Pinch or use the buttons to zoom.</p>`;
+}
+V.map = function () {
+  const st = mapStats();
+  const dreams = S.places.items.filter((p) => p.status !== "visited");
+  return `
+  <div class="view-head"><div><h1>Map</h1><p>${st.visited} ${st.visited === 1 ? "country" : "countries"} visited · ${dreams.length} dream ${dreams.length === 1 ? "place" : "places"} pinned</p></div></div>
+  <div class="map-stats" aria-label="Your travel stats">
+    <div><strong>${st.visited}</strong><span>${st.visited === 1 ? "country" : "countries"}</span></div>
+    <div><strong>${st.continents}<small> / 6</small></strong><span>continents</span></div>
+    <div><strong>${st.pct}%</strong><span>of the world</span></div>
+    <div><strong>${st.dreams}</strong><span>dream ${st.dreams === 1 ? "country" : "countries"}</span></div>
+  </div>
+  ${mapBlock()}`;
 };
 let mapZoom = null, mapSvg = null, mapPath = null, mapW = 960, mapH = 500;
 function mapLegendHtml() {
-  const L = UI.mapLayer || "travel";
+  const L = mapLayerNow();
   const dot = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
   if (L === "travel") return dot("var(--visited)", "Been there") + dot("#F2A541", "Dream place") + dot("var(--accent-2)", "Planned trip");
   if (L === "advisory") return ADV_TEXT.map((t, i) => dot(MAP_ADV_COLORS[i], t)).join("") + `<span class="small">Government of Canada, as of ${esc(fmtDate(window.ADVISORIES.date))}</span>`;
+  if (L === "best") return dot(MAP_VISA_COLORS.free, "Visa-free or ETA") + dot(MAP_VISA_COLORS.arrival, "On arrival") + dot(MAP_VISA_COLORS.apply, "Apply first") + dot(MAP_VISA_COLORS.none, "No entry") + `<span class="small">Using whichever passport is easier · data from ${esc(fmtDate(window.VISA.date))}</span>`;
   return dot(MAP_VISA_COLORS.free, "Visa-free or ETA") + dot(MAP_VISA_COLORS.arrival, "On arrival") + dot(MAP_VISA_COLORS.apply, "Apply first") + dot(MAP_VISA_COLORS.none, "No entry") + `<span class="small">${esc(passportName(L))} passport · data from ${esc(fmtDate(window.VISA.date))}</span>`;
 }
 function mapFill(name) {
-  const L = UI.mapLayer || "travel";
+  const L = mapLayerNow();
   if (L === "travel") return null;
+  if (L === "best") { const r = VISA_BY_ATLAS.get(name); const e = r && entryFor(r.name); return e && VCAT[e.cat] ? VCAT[e.cat][1] : null; }
   if (L === "advisory") { const a = ADV[name]; return a ? MAP_ADV_COLORS[a[0]] : (name === "Canada" ? "var(--accent)" : null); }
   const r = VISA_BY_ATLAS.get(name); if (!r) return null;
   if (r.iso === L) return MAP_VISA_COLORS.home;
@@ -1655,13 +1666,14 @@ function mapFill(name) {
 }
 function mapPaint() {
   if (!mapSvg) return;
-  mapSvg.selectAll("path.country").style("fill", (d) => mapFill(d.properties.name)).style("fill-opacity", UI.mapLayer && UI.mapLayer !== "travel" ? 0.82 : null);
-  mapSvg.selectAll("g.pin").style("opacity", UI.mapLayer && UI.mapLayer !== "travel" ? 0.35 : null);
+  const L = mapLayerNow();
+  mapSvg.selectAll("path.country").style("fill", (d) => mapFill(d.properties.name)).style("fill-opacity", L !== "travel" ? 0.82 : null);
+  mapSvg.selectAll("g.pin").style("opacity", L !== "travel" ? 0.35 : null);
   const lg = $("#map-legend"); if (lg) lg.innerHTML = mapLegendHtml();
-  document.querySelectorAll('[data-act="map-layer"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layer === (UI.mapLayer || "travel"))));
+  document.querySelectorAll('[data-act="map-layer"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layer === L)));
 }
-function mapCountryCard(name) {
-  const box = $("#map-card"); if (!box) return;
+function mapCountryCard(name, boxId) {
+  const box = $("#" + (boxId || "map-card")); if (!box) return;
   const nice = mapNiceName(name), row = VISA_BY_ATLAS.get(name), adv = ADV[name];
   const visits = S.memories.visits.filter((v) => canonCountry(v.country) === name);
   const trips = S.trips.items.filter((t) => canonCountry(t.country) === name && !(t.end && parseDate(t.end) < today()));
@@ -1687,7 +1699,7 @@ function mapCountryCard(name) {
       <button class="btn sm" data-act="map-dream" data-country="${esc(nice)}">Add a dream place</button>
       <button class="btn sm" data-act="map-trip" data-country="${esc(nice)}">Plan a trip</button>
     </div></article>`;
-  if (mapSvg) mapSvg.selectAll("path.country").classed("selected", (d) => d.properties.name === name);
+  d3.selectAll("#mapsvg path.country, #visasvg path.country").classed("selected", (d) => d.properties.name === name);
   if (window.matchMedia("(max-width: 760px)").matches) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 function mapFocus(name) {
@@ -2324,15 +2336,15 @@ V.passport = function () {
     <button class="vstat" data-act="visa-filter" data-f="arrival"><span class="vdot" style="background:${VCAT.arrival[1]}"></span><b class="num">${count("arrival")}</b><span>On arrival</span></button>
     <button class="vstat" data-act="visa-filter" data-f="apply"><span class="vdot" style="background:${VCAT.apply[1]}"></span><b class="num">${count("apply")}</b><span>Apply first</span></button>
   </div>
-  <div class="mapwrap" id="visamap" style="margin-top:16px"><svg id="visasvg" viewBox="0 0 960 500" role="img" aria-label="World map coloured by entry requirement"></svg></div>
-  <div class="grid two section" style="align-items:start">
-    <div>
+  <div class="section">${mapBlock()}</div>
+  <div class="grid two section cf-passport-cols" style="align-items:start">
+    <div class="cf-visa-col">
       <label class="search" for="visa-q">${icon("search")}<input type="search" id="visa-q" data-vq="1" value="${esc(UI.visaQuery || "")}" placeholder="Search a country"></label>
       <div class="chips" style="margin:14px -16px 6px">${chip("all", "All")}${chip("free", "Visa-free")}${chip("arrival", "On arrival")}${chip("apply", "Apply first")}${count("none") ? chip("none", "No entry") : ""}</div>
       ${groups.map(([c, g]) => `<h3 class="vgroup"><span class="vdot" style="background:${VCAT[c] ? VCAT[c][1] : "var(--muted)"}"></span>${VCAT[c] ? VCAT[c][0] : "Unknown"} <span class="muted small num">${g.length}</span></h3>
         <div class="panel list" style="padding-top:4px;padding-bottom:4px">${g.map(({ row, e }) => `<div class="list-row"><div><div style="font-weight:600">${esc(row.name)}</div><div class="muted small">${esc(e.detail)}</div></div><span class="pill soft">${esc(e.text)}</span></div>`).join("")}</div>`).join("") || `<div class="empty">No countries match.</div>`}
     </div>
-    <div class="stack">
+    <div class="stack cf-docs-col">
       <div class="panel">
         <h2>My travel documents</h2>
         <p class="muted small" style="margin:4px 0 10px">Add ETAs, visas and passport expiry dates. The app warns you before they run out and checks them against your trips.</p>
@@ -2357,8 +2369,11 @@ function drawVisaMap() {
   const svg = d3.select(svgEl);
   const proj = d3.geoNaturalEarth1().fitExtent([[8, 8], [952, 492]], { type: "Sphere" });
   const path = d3.geoPath(proj);
-  svg.append("path").attr("class", "graticule").attr("d", path(d3.geoGraticule10()));
-  svg.selectAll("path.country").data(WORLD.features).join("path").attr("class", "country").attr("d", path)
+  const vg = svg.append("g");
+  vg.append("path").attr("class", "graticule").attr("d", path(d3.geoGraticule10()));
+  svg.call(d3.zoom().scaleExtent([1, 10]).translateExtent([[0, 0], [960, 500]]).on("zoom", (ev) => vg.attr("transform", ev.transform)));
+  vg.selectAll("path.country").data(WORLD.features).join("path").attr("class", "country").attr("d", path)
+    .on("click", (ev, d) => { ev.stopPropagation(); mapCountryCard(d.properties.name, "visa-card"); })
     .style("fill", (d) => { const row = VISA_BY_ATLAS.get(d.properties.name); const e = row && entryFor(row.name); return e && VCAT[e.cat] ? VCAT[e.cat][1] : null; })
     .style("fill-opacity", (d) => { const row = VISA_BY_ATLAS.get(d.properties.name); return row ? 0.85 : null; })
     .append("title").text((d) => { const row = VISA_BY_ATLAS.get(d.properties.name); const e = row && entryFor(row.name); return d.properties.name + (e ? ": " + e.text : ""); });
@@ -2856,8 +2871,8 @@ const ACT = {
   "del-goal": (el) => { const id = el.dataset.id; openModal(`<h2>Delete this goal?</h2><p class="muted">Everyone in it loses the shared progress.</p><div class="actions"><button class="btn ghost" data-act="close-modal">Keep it</button><button class="btn accent" data-act="del-goal-yes" data-id="${id}">Delete</button></div>`); },
   "del-goal-yes": (el) => { sharedDelete("goals", el.dataset.id); SH.goals = SH.goals.filter((g) => g.id !== el.dataset.id); closeModal(); render(); },
   "edit-nick": () => { const m = memberOf(me()) || {}; openModal(`<h2>Your name in Catching Flights</h2><form class="stack" data-form="nickname"><label class="field" for="nick">Name friends see<input id="nick" name="nick" required maxlength="30" value="${esc(m.nickname || "")}"></label><div class="actions"><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`); },
-  "map-layer": (el) => { UI.mapLayer = el.dataset.layer; mapPaint(); },
-  "map-card-close": () => { const b = $("#map-card"); if (b) b.innerHTML = ""; if (mapSvg) mapSvg.selectAll("path.country").classed("selected", false); },
+  "map-layer": (el) => { if (UI.view === "passport") UI.passLayer = el.dataset.layer; else UI.mapLayer = el.dataset.layer; mapPaint(); },
+  "map-card-close": (el) => { const b = $("#" + (el.dataset.box || "map-card")); if (b) b.innerHTML = ""; if (window.d3) d3.selectAll("#mapsvg path.country, #visasvg path.country").classed("selected", false); },
   "map-visited": (el) => { openModal(visitForm()); const i = $("#vf-country"); if (i) i.value = el.dataset.country; },
   "map-dream": (el) => { pastedCover = null; window.cfSelectedPhoto = null; openModal(placeForm()); const i = $("#pf-country"); if (i) i.value = el.dataset.country; },
   "map-trip": (el) => newTrip({ id: "", name: el.dataset.country, country: el.dataset.country, cost: 0 }),
