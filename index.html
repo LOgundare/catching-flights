@@ -873,6 +873,22 @@ main{max-width:1390px!important;padding-top:100px!important}
 @media(prefers-reduced-motion:reduce){.cf-v4-hero img,.cf-v4-hero .eyebrow,.cf-v4-hero h1,.cf-v4-hero p,.cf-v4-explore{animation:none!important}.pcard,.pcard img,.cf-menu-toggle{transition:none!important}}
 </style>
 <link rel="stylesheet" href="social.css">
+<style id="cf-trip-photo-design">
+.cf-trip-hero{position:relative;overflow:hidden;border-radius:22px;height:clamp(190px,34vw,340px);background:var(--grad);margin:0 0 10px}
+.cf-trip-hero>img{width:100%;height:100%;object-fit:cover;display:block}
+.cf-trip-hero:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(15,20,34,.60));pointer-events:none}
+.cf-trip-hero-overlay{position:absolute;z-index:1;bottom:22px;left:24px;color:white;display:flex;flex-direction:column;gap:6px;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.cf-trip-hero-kicker{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.23em}
+.cf-trip-hero-place{font-family:var(--display);font-size:clamp(26px,5vw,44px);line-height:1.1}
+.cf-trip-photo-tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:4px}
+.cf-trip-photo-tools .small{font-size:11px}
+.cf-trip-photo-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.cf-trip-photo-results:empty{display:none}
+.cf-trip-photo-choice{padding:0;border:2px solid transparent;background:transparent;border-radius:12px;overflow:hidden;cursor:pointer;min-height:78px}
+.cf-trip-photo-choice.selected,.cf-trip-photo-choice:focus-visible{border-color:var(--accent);outline-offset:2px}
+.cf-trip-photo-choice img{width:100%;height:100px;object-fit:cover;display:block}
+@media(min-width:700px){.cf-trip-photo-results{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 <header class="cf-topbar"><button type="button" class="cf-menu-toggle" id="cf-menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="cf-drawer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><span class="cf-topright"><a id="cf-bell" class="cf-bell" href="#notifications" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="cf-bell-badge" id="cf-bell-badge" hidden></span></a><span class="cf-topbrand">Catching <em>Flights.</em> <span>✦</span></span></span></header>
@@ -1174,6 +1190,12 @@ function render() {
   main.innerHTML = banner + `<div class="fade-in">${back}${V[UI.view]()}</div>`;
   if (UI.view === "map" || (UI.view === "memories" && UI.memTab === "map")) drawMap();
   if (UI.view === "passport") drawMap();
+  if (UI.view === 'trips' && UI.tripId) {
+    const trip = S.trips.items.find(t => t.id === UI.tripId);
+    if (trip && !trip.photo && cfTripPhotoQuery(trip)) {
+      setTimeout(() => { if (UI.view === 'trips' && UI.tripId === trip.id) cfTripFindPhotos(trip, true); }, 100);
+    }
+  }
   updateRewardsOutputs();
   updateMoneyOutputs();
 }
@@ -1375,6 +1397,43 @@ function newTrip(fromPlace) {
   UI.tripId = t.id;
   if (location.hash !== "#trips") location.hash = "trips"; else render();
 }
+// Trip covers are separate from personal Dream covers and are saved with each trip.
+const cfTripPhotoRequests = new Set();
+function cfTripCover(t) {
+  if (t.photo && t.photo.url) return t.photo.url;
+  const place = S.places.items.find(p => p.id === t.placeId);
+  return place ? coverOf(place) : sceneSrc(t.country || t.title);
+}
+function cfTripPhotoQuery(t) {
+  const place = S.places.items.find(p => p.id === t.placeId);
+  const name = place ? place.name : (t.title && t.title !== 'New trip' ? t.title : '');
+  return [name, t.country].filter(Boolean).join(', ');
+}
+async function cfTripFindPhotos(t, automatic = false) {
+  const query = cfTripPhotoQuery(t);
+  const status = document.getElementById('cf-trip-photo-status');
+  const results = document.getElementById('cf-trip-photo-results');
+  if (!query) { if (status) status.textContent = 'Add a destination or country to find photos.'; return; }
+  if (automatic && (t.photo || cfTripPhotoRequests.has(t.id + ':' + query))) return;
+  if (automatic) cfTripPhotoRequests.add(t.id + ':' + query);
+  if (status) status.textContent = 'Finding destination photos...';
+  try {
+    const photos = await cfSearchPhotos(query, '');
+    if (UI.tripId !== t.id) return;
+    cfPhotoCache.set('trip:' + t.id, photos);
+    if (automatic && photos.length && !t.photo) {
+      t.photo = photos[0]; save('trips');
+      const hero = document.getElementById('cf-trip-hero-image');
+      if (hero) hero.src = photos[0].url;
+      const credit = document.getElementById('cf-trip-photo-credit');
+      if (credit) credit.innerHTML = cfPhotoAttribution(photos[0]);
+    }
+    if (results) results.innerHTML = photos.map((photo, i) => `<button type="button" class="cf-trip-photo-choice" data-act="trip-choose-photo" data-index="${i}" aria-label="Use destination photo ${i+1}"><img src="${esc(photo.thumb || photo.url)}" alt="${esc(photo.alt || query)}" loading="lazy"></button>`).join('');
+    if (status) status.textContent = photos.length ? 'Choose a cover photo.' : 'No photos found. Your illustrated cover will remain.';
+  } catch (error) {
+    if (status) status.textContent = 'Photos are unavailable right now. Your trip is still saved.';
+  }
+}
 function syncDays(t) {
   const s = parseDate(t.start), e = parseDate(t.end || t.start);
   if (!s || !e || e < s) return;
@@ -1401,7 +1460,7 @@ V.trips = function () {
     <button class="btn primary" data-act="new-trip">Plan a trip</button></div>
   ${items.length ? `<div class="stack">${items.map((t) => { const left = t.checklist.filter((c) => !c.done).length; const place = S.places.items.find((p) => p.id === t.placeId); return `
     <button class="panel trip-row" data-act="open-trip" data-id="${t.id}">
-      <img src="${esc(place ? coverOf(place) : sceneSrc(t.country || t.title))}" alt="">
+      <img src="${esc(cfTripCover(t))}" alt="${esc(t.country || t.title)}">
       <div class="grow"><div class="row-between" style="gap:8px"><span class="title">${esc(t.title)}</span>${statusPill(t)}</div>
       <div class="muted small">${t.start ? fmtDate(t.start) + (t.end && t.end !== t.start ? " to " + fmtDate(t.end, false) : "") : "No dates yet"}${t.country ? " · " + esc(t.country) : ""}</div>
       <div class="muted small">${num(t.budget) ? fmt(num(t.budget)) + " budget · " : ""}${left ? left + " left to do" : "All packed"}</div></div>
@@ -1599,6 +1658,16 @@ function tripDetail(t) {
   const body = tab === "journal" ? tripJournalTab(t) : tab === "recap" ? tripRecapTab(t) : tab === "details" ? tripDetailsTab(t) : tripDaysTab(t);
   return `
   <div class="row" style="margin-bottom:12px"><button class="btn ghost" data-act="close-trip">${icon("back")} All trips</button></div>
+  <section class="cf-trip-hero" aria-label="Trip destination photograph">
+    <img id="cf-trip-hero-image" src="${esc(cfTripCover(t))}" alt="${esc(t.country || t.title || 'Trip destination')}" loading="eager">
+    <div class="cf-trip-hero-overlay"><span class="cf-trip-hero-kicker">YOUR NEXT CHAPTER</span><span class="cf-trip-hero-place">${esc(t.country || 'Somewhere wonderful')}</span></div>
+  </section>
+  <div class="cf-trip-photo-tools">
+    <div id="cf-trip-photo-credit">${cfPhotoAttribution(t.photo)}</div>
+    <button type="button" class="btn sm" data-act="trip-find-photos">${icon('search')} ${t.photo ? 'Change cover' : 'Find destination photos'}</button>
+  </div>
+  <p class="small muted" id="cf-trip-photo-status" aria-live="polite"></p>
+  <div id="cf-trip-photo-results" class="cf-trip-photo-results"></div>
   <div class="view-head"><div style="flex:1;min-width:240px">
     <label class="sr" for="trip-title">Trip name</label>
     <input id="trip-title" data-trip="title" value="${esc(t.title)}" style="font-family:var(--display);font-style:var(--display-style);font-weight:var(--display-weight);letter-spacing:var(--display-spacing);font-size:38px;border:0;background:transparent;padding:0;min-height:0">
@@ -2847,6 +2916,17 @@ const ACT = {
   },
   "clear-examples": () => { S.places.items = S.places.items.filter((p) => !p.example); change("places"); },
 
+  "trip-find-photos": () => { const t = curTrip(); if (t) cfTripFindPhotos(t); },
+  "trip-choose-photo": (el) => {
+    const t = curTrip(); if (!t) return;
+    const photo = (cfPhotoCache.get('trip:' + t.id) || [])[Number(el.dataset.index)];
+    if (!photo) return;
+    t.photo = photo; save('trips');
+    const hero = document.getElementById('cf-trip-hero-image'); if (hero) hero.src = photo.url;
+    const credit = document.getElementById('cf-trip-photo-credit'); if (credit) credit.innerHTML = cfPhotoAttribution(photo);
+    document.querySelectorAll('.cf-trip-photo-choice').forEach(button => button.classList.toggle('selected', button === el));
+    const status = document.getElementById('cf-trip-photo-status'); if (status) status.textContent = 'Cover photo saved.';
+  },
   "new-trip": () => newTrip(null),
   "open-trip": (el) => { UI.tripTab = null; UI.tripId = el.dataset.id; if (location.hash !== "#trips") location.hash = "trips"; else { render(); window.scrollTo(0, 0); } },
   "close-trip": () => { UI.tripId = null; render(); },

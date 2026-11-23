@@ -1,0 +1,1 @@
+Trip photo update: new cinematic trip cover, Unsplash destination search, selectable covers, and fallback artwork. No database migration. Test signed-in Netlify preview with UNSPLASH_ACCESS_KEY configured. Photo search requires network access and a valid Supabase session. Existing trip data is preserved.
