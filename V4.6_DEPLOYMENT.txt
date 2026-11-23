@@ -1,0 +1,38 @@
+Catching Flights V4.6: visa estimates for every passport, notifications, friend request fixes, clean start for new accounts
+
+Supabase > SQL Editor (each is safe to run more than once):
+1. FRIEND_REQUEST_FIX.sql  -- run now. Friend requests fail on the live site with "permission denied for table friendships". This fixes it without a deploy.
+2. PROFILES_FOR_EVERYONE.sql  -- run now. Gives every account a starter profile, so friend requests stop failing with
+   "violates foreign key constraint friendships_requester_fkey". No deploy needed.
+3. V4.5_NOTIFICATIONS.sql  -- run before deploying V4.5. Creates the notifications table and the triggers that fill it.
+(PROFILE_CREATE_FIX.sql and V4.4.3_DATABASE_UPDATE.sql are already done.)
+
+Deploy: upload the CONTENTS of this folder to the test branch (free), check it, then merge to main (15 credits).
+
+New in V4.6:
+- Visa estimates for all 199 passports (same Passport Index data, Feb 17 2026). Friends with any passport see real visa-free, on-arrival and apply-first results instead of "Check requirements". New file: visa-all.js (about 13 KB compressed).
+- Map views per passport you hold, plus "Both passports" (or "Best of my passports" for three or more).
+- Passport page opens on the right view after you add your first passport.
+- Your Canadian and Nigerian data is unchanged, including China's visa-free entry for Canadians.
+
+From V4.5.2:
+- Clearer passport note: any nationality can be added, visa estimates only for Canadian and Nigerian passports, always confirm on the official site, expiry reminders when you open the app.
+
+From V4.5.1:
+- New accounts start clean: no passports pre-filled (it used to default to Canadian and Nigerian). Me and Passport say "Add your passport" instead.
+- Welcome card on Home for new accounts: Add your passport, Choose a username, Add your name. It disappears once they're done.
+- Friends and Plan together remind people with a starter username (traveler_...) to choose their own.
+- Clearer message if a friend request fails because there's no username yet.
+- The page behind Profile & privacy settings refreshes after saving.
+
+From V4.5:
+- Bell in the top bar with an unread count. It also shows the count on the home screen icon where the phone allows it.
+- Notifications page: likes, comments (with a preview), postcards sent to you, friend requests and acceptances, group trip invites and replies, savings goal invites, and shared goals passing 50%, 75%, 90% and 100%.
+- Your own travel fund: a note when you pass 75% and when you reach it (worked out on your device, never shared).
+- Tap a notification to jump to the right page; dismiss one or clear all. Opening the page marks them read.
+- Checks for new notifications every minute while the app is open, and when you come back to it.
+- Repeat likes from the same person don't stack up. Notifications older than 90 days are cleared automatically.
+- Notifications are created only by the database, so nobody can send fake ones, and each person sees only their own.
+- Friend requests from the app now send only who the request is to (works with or without FRIEND_REQUEST_FIX.sql).
+
+Tested locally against a copy of the database with every migration: each notification type, repeats, milestones, and that strangers can't read, mark or forge anyone's notifications.

@@ -1,0 +1,15 @@
+Catching Flights V4.9 - test build, not production verified.
+
+Changes: cinematic group-trip cover and cards using existing destination photo service; journal sections (Our plan, Album, People, Saving together); collapsible itinerary days; shared photo album upload/view/delete; improved postcard deletion ordering; checked group comment deletion results.
+
+Before testing: run V4.9_ALBUM_AND_DELETE_FIX.sql in your TEST Supabase project. Existing group-trip schema and app.can_see_trip() must already exist. Do not run legacy setup scripts again.
+
+Critical tests with two users:
+1. Open group trip and see destination cover; verify Netlify destination-photos function and UNSPLASH_ACCESS_KEY if image fails.
+2. Upload an album image as confirmed member; refresh; view it from second member account.
+3. Verify an unrelated user cannot list photos or obtain signed image URLs.
+4. Delete own album photo; check it disappears and storage object is removed.
+5. Delete postcard and comment; verify errors are shown if blocked.
+6. Test group trip RSVP, itinerary, saving together, theme switch and mobile layout.
+
+Limitations: cover photo is automatically suggested rather than manually selectable for group trips; album signed URLs are renewed when reopening Album, not continuously while it stays open. Live Supabase/Netlify integration is not verified. Keep production unchanged until tests pass.

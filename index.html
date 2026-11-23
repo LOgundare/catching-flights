@@ -708,6 +708,49 @@ textarea.journal { min-height: 140px; font-size: 16px; line-height: 1.6; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Map: stats, controls, country card */
+
+/* Notifications */
+.cf-topright{display:flex;align-items:center;gap:10px}
+.cf-bell{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--surface);border:1px solid var(--surface-border,var(--line));backdrop-filter:blur(18px);box-shadow:var(--shadow-sm);color:var(--ink)}
+.cf-bell[hidden]{display:none}
+.cf-bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cf-bell-badge{position:absolute;top:4px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700}
+.cf-bell-badge[hidden]{display:none}
+.cf-notif-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cf-notif{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--surface-border,var(--line));border-radius:16px;padding:6px 8px 6px 6px}
+.cf-notif.unread{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
+.cf-notif-main{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.cf-notif-main .grow{display:grid;gap:2px;min-width:0}
+.cf-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+
+/* Group trip page */
+.gt-card{padding:16px 18px;margin:12px 0}
+.gt-card-main{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.gt-card-main .grow{display:grid;gap:3px}
+.gt-card-main svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:1.8;flex:none}
+.gt-card-title{font-family:var(--display);font-style:var(--display-style);font-size:22px;line-height:1.15}
+.gt-rsvp{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin:0 0 14px}
+.gt-rsvp.ask{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.gt-rsvp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gt-rsvp-btns .btn{justify-content:center;display:inline-flex;align-items:center;gap:6px}
+.gt-rsvp-btns svg,.gt-items svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.gt-section{padding:18px;margin:0 0 14px}
+.gt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gt-day{border-top:1px solid var(--line);padding:12px 0 6px}
+.gt-day h3{margin:0 0 6px;font-size:16px}
+.gt-items,.gt-people,.gt-comments{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gt-item,.gt-people li,.gt-comments li{display:flex;align-items:center;gap:10px}
+.gt-item .grow{display:grid;gap:1px;min-width:0}
+.gt-time{min-width:48px;color:var(--muted);font-size:14px}
+.gt-add{display:grid;grid-template-columns:80px 1fr auto;gap:6px;margin:6px 0 4px}
+.gt-add input,.gt-comment-form textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--ink)}
+.gt-comment-form{display:grid;gap:8px;margin-top:12px}
+.gt-comment-form .btn{justify-self:end}
+.gt-comments li{align-items:flex-start}
+.avatar.sm{width:30px;height:30px;font-size:13px;flex:none;display:inline-grid;place-items:center;border-radius:50%;background:var(--grad);color:#fff;font-weight:700}
+.gt-people .grow{min-width:0}
+@media (max-width:520px){.gt-add{grid-template-columns:64px 1fr}.gt-add .btn{grid-column:1/-1}}
+@media (max-width:520px){.cf-social-tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;width:100%}.cf-social-tabs button{text-align:center}}
 @media (max-width:700px){.cf-passport-cols .cf-docs-col{order:-1}}
 .map-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 14px}
 .map-stats>div{background:var(--surface);border:1px solid var(--surface-border,var(--line));border-radius:16px;padding:12px 10px;text-align:center}
@@ -830,9 +873,28 @@ main{max-width:1390px!important;padding-top:100px!important}
 @media(prefers-reduced-motion:reduce){.cf-v4-hero img,.cf-v4-hero .eyebrow,.cf-v4-hero h1,.cf-v4-hero p,.cf-v4-explore{animation:none!important}.pcard,.pcard img,.cf-menu-toggle{transition:none!important}}
 </style>
 <link rel="stylesheet" href="social.css">
+<style id="cf-trip-photo-design">
+.cf-trip-hero{position:relative;overflow:hidden;border-radius:22px;height:clamp(190px,34vw,340px);background:var(--grad);margin:0 0 10px}
+.cf-trip-hero>img{width:100%;height:100%;object-fit:cover;display:block}
+.cf-trip-hero:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(15,20,34,.60));pointer-events:none}
+.cf-trip-hero-overlay{position:absolute;z-index:1;bottom:22px;left:24px;color:white;display:flex;flex-direction:column;gap:6px;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.cf-trip-hero-kicker{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.23em}
+.cf-trip-hero-place{font-family:var(--display);font-size:clamp(26px,5vw,44px);line-height:1.1}
+.cf-trip-photo-tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:4px}
+.cf-trip-photo-tools .small{font-size:11px}
+.cf-trip-photo-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.cf-trip-photo-results:empty{display:none}
+.cf-trip-photo-choice{padding:0;border:2px solid transparent;background:transparent;border-radius:12px;overflow:hidden;cursor:pointer;min-height:78px}
+.cf-trip-photo-choice.selected,.cf-trip-photo-choice:focus-visible{border-color:var(--accent);outline-offset:2px}
+.cf-trip-photo-choice img{width:100%;height:100px;object-fit:cover;display:block}
+@media(min-width:700px){.cf-trip-photo-results{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<style id="cf-plan-create-style">
+.cf-plan-create h2{font-family:var(--display);font-size:clamp(2rem,5vw,3rem);margin:5px 0 8px}.cf-plan-preview{height:clamp(190px,32vw,290px);border-radius:22px;overflow:hidden;position:relative;margin:20px 0 12px;background:var(--surface)}.cf-plan-preview img{width:100%;height:100%;object-fit:cover}.cf-plan-preview:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(15,19,28,.6));pointer-events:none}.cf-plan-preview-text{position:absolute;bottom:20px;left:22px;right:18px;z-index:1;color:white;display:flex;flex-direction:column;gap:5px}.cf-plan-preview-text span{font-size:10px;letter-spacing:.2em}.cf-plan-preview-text strong{font-family:var(--display);font-size:clamp(24px,5vw,38px);font-weight:400}.cf-plan-photo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}.cf-plan-options{display:flex;gap:9px;overflow-x:auto;margin-bottom:6px}.cf-plan-option{flex:0 0 86px;height:67px;border:2px solid transparent;border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:transparent}.cf-plan-option.selected{border-color:var(--accent)}.cf-plan-option img{width:100%;height:100%;object-fit:cover}.cf-plan-create .field{min-width:0}.cf-plan-create input,.cf-plan-create select{font-size:16px}
+</style>
 </head>
 <body>
-<header class="cf-topbar"><button type="button" class="cf-menu-toggle" id="cf-menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="cf-drawer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><span class="cf-topbrand">Catching <em>Flights.</em> <span>✦</span></span></header>
+<header class="cf-topbar"><button type="button" class="cf-menu-toggle" id="cf-menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="cf-drawer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><span class="cf-topright"><a id="cf-bell" class="cf-bell" href="#notifications" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="cf-bell-badge" id="cf-bell-badge" hidden></span></a><span class="cf-topbrand">Catching <em>Flights.</em> <span>✦</span></span></span></header>
 <div class="cf-drawer-scrim" id="cf-drawer-scrim" aria-hidden="true"></div>
 <aside class="cf-drawer" id="cf-drawer" aria-label="Main navigation" aria-hidden="true" inert><div class="cf-drawer-header"><strong>Catching <em>Flights.</em></strong><button class="cf-close" type="button" id="cf-menu-close" aria-label="Close navigation">×</button></div><nav class="cf-drawer-links" id="cf-drawer-links" aria-label="Sections"></nav><div class="cf-drawer-footer"><span>✧</span> Collect moments. Chase horizons.<br><small>THE WORLD IS YOURS TO DISCOVER</small></div></aside>
 <div class="app">
@@ -851,6 +913,21 @@ main{max-width:1390px!important;padding-top:100px!important}
 <script src="tax.js"></script>
 <script src="advisories.js"></script>
 <script src="visa.js"></script>
+<script src="visa-all.js"></script>
+<style id="cf-journal-group-style">
+.gt-journal-hero{min-height:310px;border-radius:28px;position:relative;overflow:hidden;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:28px;color:#fff;background-color:#384958;isolation:isolate}
+.gt-journal-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,22,30,.06),rgba(12,23,31,.78));z-index:-1}
+.gt-journal-hero h1{font-family:var(--font-display,Georgia,serif);font-size:clamp(2rem,5vw,4rem);color:#fff;margin:8px 0}.gt-journal-hero p,.gt-journal-hero .eyebrow{color:#fff}
+.gt-journal-hero .cf-cover-credit{position:absolute;right:18px;top:14px;color:#fff;font-size:11px}
+.gt-journal-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.gt-journal-nav button[aria-pressed=true]{background:var(--ink,#344354);color:white}
+.gt-day-journal{border:1px solid var(--line,rgba(100,100,100,.16));border-radius:18px;margin:10px 0;padding:12px 18px;background:var(--card,transparent)}
+.gt-day-journal summary{cursor:pointer;font-family:var(--font-display,Georgia,serif);font-size:1.12rem;padding:7px 0}.gt-day-journal[open] summary{margin-bottom:12px}
+.gt-album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin:18px 0}.gt-album-photo{border-radius:18px;overflow:hidden;background:var(--card,#f4f0eb);min-width:0}.gt-album-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;cursor:zoom-in}.gt-album-photo .gt-album-meta{padding:10px;font-size:12px}.gt-album-photo button{margin-top:7px}
+.gt-album-upload{border:1px dashed var(--line,#aaa);border-radius:18px;padding:20px;display:flex;flex-wrap:wrap;align-items:end;gap:12px}.gt-album-upload label{flex:1;min-width:190px}.gt-album-upload input{width:100%}
+.gt-card-photo{height:165px;border-radius:17px;background-size:cover;background-position:center;margin-bottom:14px;position:relative;overflow:hidden}.gt-card-photo .cf-cover-credit{position:absolute;bottom:8px;right:12px;font-size:10px;background:#18212caa;color:white;padding:4px 8px;border-radius:20px}
+@media(prefers-reduced-motion:no-preference){.gt-journal-hero,.gt-card-photo{animation:gt-appear .55s ease both}@keyframes gt-appear{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:none}}}
+@media(max-width:480px){.gt-journal-hero{min-height:245px;padding:20px}.gt-album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 <script>
 (function () {
 "use strict";
@@ -955,7 +1032,7 @@ const DEFAULTS = {
   places: { items: [] },
   trips: { items: [] },
   memories: { visits: [], photos: [] },
-  prefs: { skin: "", passports: ["CA", "NG"], docs: [] },
+  prefs: { skin: "", passports: [], docs: [] },
   rewards: { programs: [], cards: [], spend: {}, sobeys: false }
 };
 const S = clone(DEFAULTS);
@@ -1079,7 +1156,7 @@ function route() {
     if (h !== 'postcards') SS.profile = null;
   }
   if (h === "map") { UI.memTab = "map"; h = "memories"; }
-  UI.view = VIEWS.some(([k]) => k === h) ? h : "home";
+  UI.view = VIEWS.some(([k]) => k === h) || h === "notifications" ? h : "home";
   if (UI.view !== "trips") UI.tripId = null;
   closeCFMenu();
   render();
@@ -1087,7 +1164,7 @@ function route() {
   if (["friends", "postcards"].includes(UI.view)) {
     socialLoad().then(socialResolvePendingProfile);
   }
-  if (UI.view === "together") groupLoad();
+  if (UI.view === "together") groupLoad(); else GS.open = null;
 }
 window.addEventListener("hashchange", route);
 
@@ -1130,6 +1207,12 @@ function render() {
   main.innerHTML = banner + `<div class="fade-in">${back}${V[UI.view]()}</div>`;
   if (UI.view === "map" || (UI.view === "memories" && UI.memTab === "map")) drawMap();
   if (UI.view === "passport") drawMap();
+  if (UI.view === 'trips' && UI.tripId) {
+    const trip = S.trips.items.find(t => t.id === UI.tripId);
+    if (trip && !trip.photo && cfTripPhotoQuery(trip)) {
+      setTimeout(() => { if (UI.view === 'trips' && UI.tripId === trip.id) cfTripFindPhotos(trip, true); }, 100);
+    }
+  }
   updateRewardsOutputs();
   updateMoneyOutputs();
 }
@@ -1224,7 +1307,7 @@ V.home = function () {
     <p>For the places that call your name, the moments worth keeping, and every beautiful somewhere in between.</p>
     <a class="cf-v4-explore" href="#dreams">Explore your dreams <span aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.12em"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </section>
-  ${cfInstallNudge()}
+  ${cfWelcome()}${cfInstallNudge()}
   <div class="cf-v4-stats-label"><span>YOUR JOURNEY, IN NUMBERS</span><span>01 / THE STORY SO FAR</span></div><div class="cf-home-stats" aria-label="Your travel overview"><div class="cf-home-stat"><strong class="num">${countries.size}</strong><span>Countries visited</span></div><div class="cf-home-stat"><strong class="num">${dreams.length}</strong><span>Dream destinations</span></div><div class="cf-home-stat"><strong class="num">${S.trips.items.length}</strong><span>Trips planned</span></div></div>
   <div>
     <div class="panel raised">
@@ -1273,7 +1356,7 @@ V.me = function () {
   return `
   <div class="mehead">
     <span class="avatar" style="width:72px;height:72px;font-size:30px;background:var(--grad)">${esc(name.trim().charAt(0).toUpperCase())}</span>
-    <div><h1>${esc(name)}</h1><p class="muted" style="margin:4px 0 0">${pp.map(passportName).join(" and ") || "No"} passport${pp.length === 1 ? "" : "s"}</p></div>
+    <div><h1>${esc(name)}</h1><p class="muted" style="margin:4px 0 0">${pp.length ? `${pp.map(passportName).join(" and ")} passport${pp.length === 1 ? "" : "s"}` : `<a href="#passport">Add your passport</a>`}</p></div>
   </div>
   <div class="vstats" style="margin-top:18px">
     <div class="vstat"><b class="num">${countries.size}</b><span>countries</span></div>
@@ -1281,7 +1364,7 @@ V.me = function () {
     <div class="vstat"><b class="num">${photos}</b><span>photos</span></div>
   </div>
   <div class="stack section" style="gap:12px">
-    ${row("passport", "passport", "Passport", `${free} countries visa-free · ${(S.prefs.docs || []).length} travel ${(S.prefs.docs || []).length === 1 ? "document" : "documents"}`, warn[0] || "")}
+    ${row("passport", "passport", "Passport", (pp.length ? `${free} countries visa-free · ${(S.prefs.docs || []).length} travel ${(S.prefs.docs || []).length === 1 ? "document" : "documents"}` : "Add your passport to see where you can go"), warn[0] || "")}
     ${row("money", "money", "Money", `${fmt(num(f.saved))} saved${ms.gross ? " · " + fmt(Math.max(0, ms.leftover)) + " free each month" : ""}${pts ? " · " + fmt(pts) + " in points" : ""}`)}
   </div>
   <div class="stack section" style="gap:12px">
@@ -1331,6 +1414,108 @@ function newTrip(fromPlace) {
   UI.tripId = t.id;
   if (location.hash !== "#trips") location.hash = "trips"; else render();
 }
+// Trip covers are separate from personal Dream covers and are saved with each trip.
+const cfTripPhotoRequests = new Set();
+function cfTripCover(t) {
+  if (t.photo && t.photo.url) return t.photo.url;
+  const place = S.places.items.find(p => p.id === t.placeId);
+  return place ? coverOf(place) : sceneSrc(t.country || t.title);
+}
+function cfTripPhotoQuery(t) {
+  const place = S.places.items.find(p => p.id === t.placeId);
+  const name = t.destination || (place ? place.name : (t.title && t.title !== 'New trip' ? t.title : ''));
+  return [name, t.country].filter(Boolean).join(', ');
+}
+async function cfTripFindPhotos(t, automatic = false) {
+  const query = cfTripPhotoQuery(t);
+  const status = document.getElementById('cf-trip-photo-status');
+  const results = document.getElementById('cf-trip-photo-results');
+  if (!query) { if (status) status.textContent = 'Add a destination or country to find photos.'; return; }
+  if (automatic && (t.photo || cfTripPhotoRequests.has(t.id + ':' + query))) return;
+  if (automatic) cfTripPhotoRequests.add(t.id + ':' + query);
+  if (status) status.textContent = 'Finding destination photos...';
+  try {
+    const photos = await cfSearchPhotos(query, '');
+    if (UI.tripId !== t.id) return;
+    cfPhotoCache.set('trip:' + t.id, photos);
+    if (automatic && photos.length && !t.photo) {
+      t.photo = photos[0]; save('trips');
+      const hero = document.getElementById('cf-trip-hero-image');
+      if (hero) hero.src = photos[0].url;
+      const credit = document.getElementById('cf-trip-photo-credit');
+      if (credit) credit.innerHTML = cfPhotoAttribution(photos[0]);
+    }
+    if (results) results.innerHTML = photos.map((photo, i) => `<button type="button" class="cf-trip-photo-choice" data-act="trip-choose-photo" data-index="${i}" aria-label="Use destination photo ${i+1}"><img src="${esc(photo.thumb || photo.url)}" alt="${esc(photo.alt || query)}" loading="lazy"></button>`).join('');
+    if (status) status.textContent = photos.length ? 'Choose a cover photo.' : 'No photos found. Your illustrated cover will remain.';
+  } catch (error) {
+    if (status) status.textContent = 'Photos are unavailable right now. Your trip is still saved.';
+  }
+}
+// A focused creation flow: destination first, itinerary second.
+let cfNewTripPhoto = null;
+let cfNewTripPhotoOptions = [];
+function cfNewTripForm() {
+  cfNewTripPhoto = null;
+  cfNewTripPhotoOptions = [];
+  const dreams = S.places.items.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.country ? ' · ' + esc(p.country) : ''}</option>`).join('');
+  openModal(`<div class="cf-plan-create"><div class="eyebrow">A NEW CHAPTER</div><h2>Where to next?</h2><p class="muted">Make a little room for somewhere wonderful.</p>
+    <div class="cf-plan-preview" id="cf-plan-preview" role="img" aria-label="Destination preview"><img id="cf-plan-preview-img" src="${esc(sceneSrc('travel'))}" alt="Destination scenery"><div class="cf-plan-preview-text"><span>YOUR NEXT ESCAPE</span><strong id="cf-plan-preview-name">Somewhere wonderful</strong></div></div>
+    <div class="cf-plan-photo-row"><button type="button" class="btn sm" id="cf-plan-find">${icon('search')} Find destination photos</button><span id="cf-plan-photo-status" class="small muted" role="status">Add a destination to discover photographs.</span></div>
+    <div class="cf-plan-options" id="cf-plan-options"></div><div id="cf-plan-credit"></div>
+    <form id="cf-plan-create-form" class="stack">
+      <label class="field">Trip name<input name="title" maxlength="80" placeholder="A week in Lisbon" required></label>
+      <label class="field">Destination<input name="destination" maxlength="100" placeholder="Lisbon, Portugal" required></label>
+      <label class="field">Country<input name="country" maxlength="60" placeholder="Portugal"></label>
+      <label class="field">Start from my dreams<select name="place"><option value="">A new destination</option>${dreams}</select></label>
+      <div class="row" style="gap:12px;flex-wrap:wrap"><label class="field" style="flex:1;min-width:130px">Departure<input name="start" type="date"></label><label class="field" style="flex:1;min-width:130px">Return<input name="end" type="date"></label></div>
+      <p class="small muted" id="cf-plan-error" role="alert"></p>
+      <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Create my trip</button></div>
+    </form></div>`);
+  const form = document.getElementById('cf-plan-create-form');
+  const name = form.elements.destination;
+  const title = form.elements.title;
+  const previewName = document.getElementById('cf-plan-preview-name');
+  const previewImage = document.getElementById('cf-plan-preview-img');
+  const status = document.getElementById('cf-plan-photo-status');
+  const find = document.getElementById('cf-plan-find');
+  let request = 0;
+  const updatePreview = () => { previewName.textContent = name.value.trim() || 'Somewhere wonderful'; if (!cfNewTripPhoto) previewImage.src = sceneSrc(name.value.trim() || 'travel'); };
+  name.addEventListener('input', () => { cfNewTripPhoto = null; cfNewTripPhotoOptions = []; document.getElementById('cf-plan-options').replaceChildren(); document.getElementById('cf-plan-credit').replaceChildren(); updatePreview(); });
+  form.elements.place.addEventListener('change', () => { const p = S.places.items.find(p => p.id === form.elements.place.value); if (!p) return; name.value = p.name; form.elements.country.value = p.country || ''; if (!title.value.trim()) title.value = p.name; cfNewTripPhoto = null; updatePreview(); find.click(); });
+  find.addEventListener('click', async () => {
+    const q = name.value.trim(); if (!q) { status.textContent = 'Enter a destination first.'; name.focus(); return; }
+    const current = ++request; find.disabled = true; status.textContent = 'Finding photographs...';
+    try {
+      const photos = await cfSearchPhotos(q, form.elements.country.value.trim());
+      if (current !== request || !form.isConnected) return;
+      cfNewTripPhotoOptions = photos;
+      const box = document.getElementById('cf-plan-options');
+      box.innerHTML = photos.map((photo, i) => `<button type="button" class="cf-plan-option" data-index="${i}" aria-label="Select destination photograph ${i+1}"><img src="${esc(photo.thumb || photo.url)}" alt="${esc(photo.alt || q)}" loading="lazy"></button>`).join('');
+      box.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+        const photo = cfNewTripPhotoOptions[Number(button.dataset.index)]; if (!photo) return;
+        cfNewTripPhoto = photo; previewImage.src = photo.url;
+        document.getElementById('cf-plan-credit').innerHTML = cfPhotoAttribution(photo);
+        box.querySelectorAll('button').forEach(b => b.classList.toggle('selected', b === button));
+        status.textContent = 'Cover selected.';
+      }));
+      if (photos.length && !cfNewTripPhoto) box.querySelector('button').click();
+      status.textContent = photos.length ? 'Choose your favourite cover.' : 'No photos found. Your illustrated cover will be used.';
+    } catch (error) { if (current === request) status.textContent = 'Photos are unavailable. You can still create your trip.'; }
+    finally { if (current === request && find.isConnected) find.disabled = false; }
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const fd = new FormData(form), start = String(fd.get('start') || ''), end = String(fd.get('end') || '');
+    if (start && end && end < start) { document.getElementById('cf-plan-error').textContent = 'Return date must be on or after departure.'; return; }
+    const t = { id: uid(), title: String(fd.get('title') || '').trim(), placeId: String(fd.get('place') || ''), country: String(fd.get('country') || '').trim(), start, end: end || start, budget: 0, status: 'planning', notes: '', days: [], checklist: DEFAULT_CHECK.map(text => ({ id: uid(), text, done: false })) };
+    if (!t.title || !String(fd.get('destination') || '').trim()) return;
+    t.destination = String(fd.get('destination')).trim();
+    if (cfNewTripPhoto) t.photo = cfNewTripPhoto;
+    syncDays(t); S.trips.items.push(t); UI.tripId = t.id; UI.tripTab = 'days';
+    closeModal(); change('trips', false); if (location.hash !== '#trips') location.hash = 'trips'; else render();
+    if (!t.photo) cfTripFindPhotos(t, true);
+  });
+}
 function syncDays(t) {
   const s = parseDate(t.start), e = parseDate(t.end || t.start);
   if (!s || !e || e < s) return;
@@ -1357,7 +1542,7 @@ V.trips = function () {
     <button class="btn primary" data-act="new-trip">Plan a trip</button></div>
   ${items.length ? `<div class="stack">${items.map((t) => { const left = t.checklist.filter((c) => !c.done).length; const place = S.places.items.find((p) => p.id === t.placeId); return `
     <button class="panel trip-row" data-act="open-trip" data-id="${t.id}">
-      <img src="${esc(place ? coverOf(place) : sceneSrc(t.country || t.title))}" alt="">
+      <img src="${esc(cfTripCover(t))}" alt="${esc(t.country || t.title)}">
       <div class="grow"><div class="row-between" style="gap:8px"><span class="title">${esc(t.title)}</span>${statusPill(t)}</div>
       <div class="muted small">${t.start ? fmtDate(t.start) + (t.end && t.end !== t.start ? " to " + fmtDate(t.end, false) : "") : "No dates yet"}${t.country ? " · " + esc(t.country) : ""}</div>
       <div class="muted small">${num(t.budget) ? fmt(num(t.budget)) + " budget · " : ""}${left ? left + " left to do" : "All packed"}</div></div>
@@ -1555,6 +1740,16 @@ function tripDetail(t) {
   const body = tab === "journal" ? tripJournalTab(t) : tab === "recap" ? tripRecapTab(t) : tab === "details" ? tripDetailsTab(t) : tripDaysTab(t);
   return `
   <div class="row" style="margin-bottom:12px"><button class="btn ghost" data-act="close-trip">${icon("back")} All trips</button></div>
+  <section class="cf-trip-hero" aria-label="Trip destination photograph">
+    <img id="cf-trip-hero-image" src="${esc(cfTripCover(t))}" alt="${esc(t.country || t.title || 'Trip destination')}" loading="eager">
+    <div class="cf-trip-hero-overlay"><span class="cf-trip-hero-kicker">YOUR NEXT CHAPTER</span><span class="cf-trip-hero-place">${esc(t.destination || t.country || 'Somewhere wonderful')}</span></div>
+  </section>
+  <div class="cf-trip-photo-tools">
+    <div id="cf-trip-photo-credit">${cfPhotoAttribution(t.photo)}</div>
+    <button type="button" class="btn sm" data-act="trip-find-photos">${icon('search')} ${t.photo ? 'Change cover' : 'Find destination photos'}</button>
+  </div>
+  <p class="small muted" id="cf-trip-photo-status" aria-live="polite"></p>
+  <div id="cf-trip-photo-results" class="cf-trip-photo-results"></div>
   <div class="view-head"><div style="flex:1;min-width:240px">
     <label class="sr" for="trip-title">Trip name</label>
     <input id="trip-title" data-trip="title" value="${esc(t.title)}" style="font-family:var(--display);font-style:var(--display-style);font-weight:var(--display-weight);letter-spacing:var(--display-spacing);font-size:38px;border:0;background:transparent;padding:0;min-height:0">
@@ -1589,7 +1784,7 @@ function tripBudgetNote(t) {
 /* Map */
 const MAP_CONTINENTS = (() => { const g = {"Africa":["Zimbabwe","Zambia","Saint Helena","Uganda","Tunisia","Togo","Tanzania","eSwatini","S. Sudan","Sudan","South Africa","Somalia","Somaliland","Sierra Leone","Seychelles","Senegal","São Tomé and Principe","Rwanda","Nigeria","Niger","Namibia","Mozambique","Morocco","W. Sahara","Mauritius","Mauritania","Mali","Malawi","Madagascar","Libya","Liberia","Lesotho","Kenya","Guinea-Bissau","Guinea","Ghana","Gambia","Gabon","Ethiopia","Eritrea","Eq. Guinea","Egypt","Djibouti","Côte d'Ivoire","Dem. Rep. Congo","Congo","Comoros","Chad","Central African Rep.","Cabo Verde","Cameroon","Burundi","Burkina Faso","Botswana","Benin","Angola","Algeria"],"Asia":["Yemen","Vietnam","Uzbekistan","Br. Indian Ocean Ter.","United Arab Emirates","Turkmenistan","Turkey","Timor-Leste","Thailand","Tajikistan","Taiwan","Syria","Sri Lanka","South Korea","Singapore","Saudi Arabia","Qatar","Philippines","Pakistan","Oman","North Korea","Nepal","Mongolia","Maldives","Malaysia","Lebanon","Laos","Kyrgyzstan","Kuwait","Kazakhstan","Jordan","Japan","Israel","Palestine","Iraq","Iran","Indonesia","India","Georgia","N. Cyprus","Cyprus","China","Macao","Hong Kong","Cambodia","Myanmar","Brunei","Bhutan","Bangladesh","Bahrain","Azerbaijan","Indian Ocean Ter.","Armenia","Afghanistan","Siachen Glacier"],"South America":["Venezuela","Uruguay","S. Geo. and the Is.","Falkland Is.","Suriname","Peru","Paraguay","Guyana","Ecuador","Colombia","Chile","Brazil","Bolivia","Argentina"],"Europe":["Vatican","Jersey","Guernsey","Isle of Man","United Kingdom","Ukraine","Switzerland","Sweden","Spain","Slovakia","Slovenia","Serbia","San Marino","Russia","Romania","Portugal","Poland","Norway","Netherlands","Montenegro","Moldova","Monaco","Malta","Macedonia","Luxembourg","Lithuania","Liechtenstein","Latvia","Kosovo","Italy","Ireland","Iceland","Hungary","Greece","Germany","France","Åland","Finland","Estonia","Faeroe Is.","Denmark","Czechia","Croatia","Bulgaria","Bosnia and Herz.","Belgium","Belarus","Austria","Andorra","Albania"],"Oceania":["Vanuatu","Micronesia","Marshall Is.","N. Mariana Is.","Guam","American Samoa","Pitcairn Is.","Tonga","Solomon Is.","Samoa","Papua New Guinea","Palau","New Zealand","Niue","Cook Is.","Nauru","Kiribati","Wallis and Futuna Is.","Fr. Polynesia","New Caledonia","Fiji","Australia","Norfolk Island","Ashmore and Cartier Is."],"North America":["U.S. Virgin Is.","Puerto Rico","United States of America","Anguilla","Cayman Is.","Bermuda","British Virgin Is.","Turks and Caicos Is.","Montserrat","Trinidad and Tobago","St. Vin. and Gren.","Saint Lucia","St. Kitts and Nevis","Panama","Nicaragua","Aruba","Curaçao","Mexico","Jamaica","Honduras","Haiti","Guatemala","Grenada","St. Pierre and Miquelon","St-Martin","St-Barthélemy","El Salvador","Dominican Rep.","Dominica","Greenland","Cuba","Costa Rica","Canada","Belize","Barbados","Bahamas","Antigua and Barb.","Sint Maarten"],"Antarctica":["Fr. S. Antarctic Lands","Heard I. and McDonald Is.","Antarctica"]}; const m = {}; Object.entries(g).forEach(([c, list]) => list.forEach((n) => { m[n] = c; })); return m; })();
 /* ---------- Map: layers, tap-a-country card, search, stats ---------- */
-const MAP_LAYERS = [["travel", "My travels"], ["best", "Both passports"], ["CA", "Canadian passport"], ["NG", "Nigerian passport"], ["advisory", "Advisories"]];
+const MAP_LAYERS = [["travel", "My travels"], ["best", "Best of my passports"], ["advisory", "Advisories"]];
 function mapLayerNow() { return UI.view === "passport" ? (UI.passLayer || "best") : (UI.mapLayer || "travel"); }
 const MAP_VISA_COLORS = { free: "#3E9B6B", arrival: "#3F8FBF", apply: "#D9922E", none: "#C9424B", home: "var(--accent)" };
 const MAP_ADV_COLORS = ["#3E9B6B", "#E0B33A", "#D9822E", "#C9424B"];
@@ -1600,7 +1795,11 @@ function mapVisaText(code, days) {
 }
 function mapLayersFor() {
   const pp = (S.prefs.passports || []).filter((p) => supportedVisaPassports.has(p));
-  return MAP_LAYERS.filter(([k]) => k === "travel" || k === "advisory" || (k === "best" ? pp.length > 1 : pp.includes(k)));
+  const out = [["travel", "My travels"]];
+  if (pp.length > 1) out.push(["best", pp.length === 2 ? "Both passports" : "Best of my passports"]);
+  pp.forEach((p) => out.push([p, `${passportName(p)} passport`]));
+  out.push(["advisory", "Advisories"]);
+  return out;
 }
 function mapNiceName(atlas) { const r = VISA_BY_ATLAS.get(atlas); return r ? r.name : atlas; }
 function mapStats() {
@@ -1611,7 +1810,7 @@ function mapStats() {
 }
 function mapBlock() {
   const layers = mapLayersFor();
-  if (UI.view === "passport") { if (!layers.some(([k]) => k === UI.passLayer)) UI.passLayer = layers.some(([k]) => k === "best") ? "best" : (layers.find(([k]) => k !== "travel" && k !== "advisory") || ["advisory"])[0]; }
+  if (UI.view === "passport") { if (!UI.passLayerUser || !layers.some(([k]) => k === UI.passLayer)) UI.passLayer = layers.some(([k]) => k === "best") ? "best" : (layers.find(([k]) => k !== "travel" && k !== "advisory") || ["advisory"])[0]; }
   else if (!layers.some(([k]) => k === UI.mapLayer)) UI.mapLayer = "travel";
   const cur = mapLayerNow();
   return `
@@ -2230,9 +2429,18 @@ const VISA_NOTES = (window.VISA && window.VISA.notes) || {};
 const VISA_BY_ATLAS = new Map(), VISA_BY_ISO = new Map(), VISA_BY_NAME = new Map();
 VISA_ROWS.forEach((r) => { const o = { iso: r[0], name: r[1], atlas: r[2], s: { CA: r[3], NG: r[4] } }; VISA_BY_ISO.set(o.iso, o); VISA_BY_NAME.set(o.name.toLowerCase(), o); if (o.atlas) VISA_BY_ATLAS.set(o.atlas, o); });
 const PASSPORT_LABEL = Object.fromEntries(VISA_ROWS.map(r => [r[0], r[1]]));
-Object.assign(PASSPORT_LABEL, { CA: "Canadian", NG: "Nigerian" });
+Object.assign(PASSPORT_LABEL, { CA: "Canadian", NG: "Nigerian", US: "American", GB: "British", GH: "Ghanaian", JM: "Jamaican", TT: "Trinidadian", BB: "Barbadian", IN: "Indian", PK: "Pakistani", BD: "Bangladeshi", LK: "Sri Lankan", PH: "Filipino", CN: "Chinese", HK: "Hong Kong", JP: "Japanese", KR: "South Korean", VN: "Vietnamese", FR: "French", DE: "German", IE: "Irish", IT: "Italian", ES: "Spanish", PT: "Portuguese", NL: "Dutch", BE: "Belgian", CH: "Swiss", SE: "Swedish", NO: "Norwegian", DK: "Danish", FI: "Finnish", PL: "Polish", GR: "Greek", TR: "Turkish", MX: "Mexican", BR: "Brazilian", CO: "Colombian", AR: "Argentine", CL: "Chilean", PE: "Peruvian", AU: "Australian", NZ: "New Zealand", ZA: "South African", KE: "Kenyan", EG: "Egyptian", MA: "Moroccan", ET: "Ethiopian", CM: "Cameroonian", SN: "Senegalese", CI: "Ivorian", UG: "Ugandan", TZ: "Tanzanian", RW: "Rwandan", ZW: "Zimbabwean", SA: "Saudi", AE: "Emirati", IL: "Israeli", IR: "Iranian", IQ: "Iraqi", LB: "Lebanese", SY: "Syrian", RU: "Russian", UA: "Ukrainian", HT: "Haitian", CU: "Cuban", DO: "Dominican", GY: "Guyanese" });
 const passportName = p => PASSPORT_LABEL[p] || (VISA_BY_ISO.get(p) || {}).name || p;
 const supportedVisaPassports = new Set(["CA", "NG"]);
+/* Every other passport, from the same Passport Index data (Feb 17, 2026). Canadian and Nigerian stay as above. */
+(function loadAllPassports() {
+  const A = window.VISA_ALL; if (!A || !A.p) return;
+  const dest = String(A.dest || "").split(","), C = { F: 0, A: 1, T: 2, E: 3, R: 4, N: 5, H: -1 };
+  Object.entries(A.p).forEach(([p, str]) => {
+    str.split(",").forEach((tok, i) => { const row = VISA_BY_ISO.get(dest[i]); if (!row || !(tok[0] in C)) return; row.s[p] = [C[tok[0]], Number(tok.slice(1)) || 0]; });
+    supportedVisaPassports.add(p);
+  });
+})();
 function passportExpiry(p) { return (S.prefs.docs || []).find(d => d.kind === "Passport" && d.passport === p); }
 const VCAT = { free: ["Visa-free", "#3E9B6B"], arrival: ["Visa on arrival", "#3F8FBF"], apply: ["Apply before you go", "#D9922E"], none: ["No entry", "#C9424B"], home: ["Home", "var(--accent)"] };
 function visaRow(country) {
@@ -2327,10 +2535,10 @@ V.passport = function () {
   const docs = S.prefs.docs || [];
   const ppOpts = VISA_ROWS.filter(r => !pp.includes(r[0])).sort((a,b) => a[1].localeCompare(b[1])).map(r => `<option value="${esc(r[0])}">${esc(r[1])}</option>`).join("");
   return `
-  <div class="view-head"><div><h1>Passport</h1><p>Where your ${pp.map(passportName).join(" and ") || "chosen"} ${pp.length === 1 ? "passport gets" : "passports get"} you in, using whichever one is easier.</p></div></div>
+  <div class="view-head"><div><h1>Passport</h1><p>${pp.length ? `Where your ${pp.map(passportName).join(" and ")} ${pp.length === 1 ? "passport gets" : "passports get"} you in${pp.length > 1 ? ", using whichever one is easier" : ""}.` : "Add your passport below to see where it gets you in visa-free, on arrival, or with a visa."}</p></div></div>
   <div class="cf-passport-grid">${pp.map((p) => { const d = passportExpiry(p); const m = d && d.expires ? monthsUntil(d.expires) : Infinity; const status = m < 0 ? "Expired" : m <= 1 ? "Renew urgently" : m <= 3 ? "Expires within 3 months" : m <= 6 ? "Expires within 6 months" : m <= 12 ? "Renewal reminder" : "Valid"; return `<div class="panel cf-passport-card"><div class="row-between"><strong>${esc(passportName(p))} passport</strong><button class="xbtn" data-act="del-passport" data-p="${esc(p)}" aria-label="Remove ${esc(passportName(p))} passport">${icon("x")}</button></div><label class="field small">Expiry date (optional)<input type="month" data-pp-expiry="${esc(p)}" value="${esc(d?.expires || "")}" aria-label="${esc(passportName(p))} passport expiry"></label><span class="small ${m <= 6 ? "cf-expiry-alert" : "muted"}">${d?.expires ? `${esc(status)} · ${esc(fmtMonth(d.expires))}` : "No expiry date added"}</span></div>`; }).join("")}</div>
   <div class="row" style="margin:12px 0 16px">${ppOpts ? `<label class="sr" for="add-pp">Add passport</label><select id="add-pp" data-act-change="add-passport" style="width:auto;min-height:36px;padding:6px 12px"><option value="">Add nationality / passport…</option>${ppOpts}</select>` : ""}</div>
-  <p class="muted small" style="margin:0 0 12px">You can add any nationality. Visa requirement estimates are currently available only for Canadian and Nigerian passports; other nationalities will show “Check requirements” rather than guessed results. Expiry reminders appear in the app when you open it.</p>
+  <p class="muted small" style="margin:0 0 12px">You can add any nationality. ${supportedVisaPassports.size > 10 ? "Visa estimates come from the Passport Index (February 2026), so" : `Visa estimates are only available for ${[...supportedVisaPassports].map(passportName).join(" and ")} passports, so`} always confirm entry requirements on the destination’s official website. You’ll get an expiry reminder when you open the app.</p>
   <div class="vstats">
     <button class="vstat" data-act="visa-filter" data-f="free"><span class="vdot" style="background:${VCAT.free[1]}"></span><b class="num">${count("free")}</b><span>Visa-free</span></button>
     <button class="vstat" data-act="visa-filter" data-f="arrival"><span class="vdot" style="background:${VCAT.arrival[1]}"></span><b class="num">${count("arrival")}</b><span>On arrival</span></button>
@@ -2359,7 +2567,7 @@ V.passport = function () {
         </form>
         <p class="muted small" style="margin:10px 0 0">Don't store passport or visa numbers here.</p>
       </div>
-      <div class="panel small muted">Entry rules come from the Passport Index dataset (last updated February 17, 2026), plus China&#39;s newer visa-free entry for Canadians. A few others may have changed since. Rules also depend on why you travel and how long you stay. Always check the destination's official site, or travel.gc.ca for your Canadian passport, before you book.</div>
+      <div class="panel small muted">Entry rules come from the Passport Index dataset (last updated February 17, 2026)${(S.prefs.passports || []).includes("CA") ? ", plus China&#39;s newer visa-free entry for Canadians" : ""}. Some may have changed since, and rules also depend on why you travel and how long you stay. Always check the destination's official website before you book${(S.prefs.passports || []).includes("CA") ? " (for your Canadian passport, travel.gc.ca is a good place to start)" : ""}.</div>
     </div>
   </div>`;
 };
@@ -2790,7 +2998,18 @@ const ACT = {
   },
   "clear-examples": () => { S.places.items = S.places.items.filter((p) => !p.example); change("places"); },
 
-  "new-trip": () => newTrip(null),
+  "trip-find-photos": () => { const t = curTrip(); if (t) cfTripFindPhotos(t); },
+  "trip-choose-photo": (el) => {
+    const t = curTrip(); if (!t) return;
+    const photo = (cfPhotoCache.get('trip:' + t.id) || [])[Number(el.dataset.index)];
+    if (!photo) return;
+    t.photo = photo; save('trips');
+    const hero = document.getElementById('cf-trip-hero-image'); if (hero) hero.src = photo.url;
+    const credit = document.getElementById('cf-trip-photo-credit'); if (credit) credit.innerHTML = cfPhotoAttribution(photo);
+    document.querySelectorAll('.cf-trip-photo-choice').forEach(button => button.classList.toggle('selected', button === el));
+    const status = document.getElementById('cf-trip-photo-status'); if (status) status.textContent = 'Cover photo saved.';
+  },
+  "new-trip": () => cfNewTripForm(),
   "open-trip": (el) => { UI.tripTab = null; UI.tripId = el.dataset.id; if (location.hash !== "#trips") location.hash = "trips"; else { render(); window.scrollTo(0, 0); } },
   "close-trip": () => { UI.tripId = null; render(); },
   "del-trip": (el) => {
@@ -2871,7 +3090,10 @@ const ACT = {
   "del-goal": (el) => { const id = el.dataset.id; openModal(`<h2>Delete this goal?</h2><p class="muted">Everyone in it loses the shared progress.</p><div class="actions"><button class="btn ghost" data-act="close-modal">Keep it</button><button class="btn accent" data-act="del-goal-yes" data-id="${id}">Delete</button></div>`); },
   "del-goal-yes": (el) => { sharedDelete("goals", el.dataset.id); SH.goals = SH.goals.filter((g) => g.id !== el.dataset.id); closeModal(); render(); },
   "edit-nick": () => { const m = memberOf(me()) || {}; openModal(`<h2>Your name in Catching Flights</h2><form class="stack" data-form="nickname"><label class="field" for="nick">Name friends see<input id="nick" name="nick" required maxlength="30" value="${esc(m.nickname || "")}"></label><div class="actions"><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`); },
-  "map-layer": (el) => { if (UI.view === "passport") UI.passLayer = el.dataset.layer; else UI.mapLayer = el.dataset.layer; mapPaint(); },
+  "notif-open": (el) => { const h = el.dataset.hash; if (el.dataset.tab) { SS.tab = el.dataset.tab; SS.profile = null; if (el.dataset.tab === 'inbox') SS.box = 'received'; } if (el.dataset.gtab) GS.tab = el.dataset.gtab; GS.open = el.dataset.ref || null; if (GS.open) setTimeout(() => gtLoadDetail(GS.open), 0); if (location.hash === "#" + h) route(); else location.hash = h; },
+  "notif-del": async (el) => { const id = el.dataset.id; NS.items = NS.items.filter((n) => n.id !== id); NS.unread = NS.items.filter((n) => !n.read_at).length; notifBadge(); render(); try { await sbSocial().from("cf_notifications").delete().eq("id", id); } catch (e) {} },
+  "notif-clear": async () => { if (!confirm("Clear all notifications?")) return; const ids = NS.items.map((n) => n.id); NS.items = []; NS.unread = 0; notifBadge(); render(); try { await sbSocial().from("cf_notifications").delete().in("id", ids); } catch (e) {} },
+  "map-layer": (el) => { if (UI.view === "passport") { UI.passLayer = el.dataset.layer; UI.passLayerUser = true; } else UI.mapLayer = el.dataset.layer; mapPaint(); },
   "map-card-close": (el) => { const b = $("#" + (el.dataset.box || "map-card")); if (b) b.innerHTML = ""; if (window.d3) d3.selectAll("#mapsvg path.country, #visasvg path.country").classed("selected", false); },
   "map-visited": (el) => { openModal(visitForm()); const i = $("#vf-country"); if (i) i.value = el.dataset.country; },
   "map-dream": (el) => { pastedCover = null; window.cfSelectedPhoto = null; openModal(placeForm()); const i = $("#pf-country"); if (i) i.value = el.dataset.country; },
@@ -3054,7 +3276,7 @@ const socialName = (id) => { const p = SS.people[id]; return (p && (p.display_na
 const socialHandle = (id) => (SS.people[id] && SS.people[id].username) || '';
 const socialFriend = (id) => SS.friends.some(f => f.status === 'accepted' && ((f.requester === mySocialId() && f.addressee === id) || (f.addressee === mySocialId() && f.requester === id)));
 const socialRelation = (id) => SS.friends.find(f => f.requester === id && f.addressee === mySocialId() || f.addressee === id && f.requester === mySocialId());
-const socialErr = e => { SS.error = (e && e.message) || String(e); render(); };
+const socialErr = e => { const m = (e && e.message) || String(e); SS.error = /requester_fkey|addressee_fkey|_user_id_fkey|profiles/.test(m) ? 'Choose your username first (Me > Profile, privacy & postcards), then try again.' : m; render(); };
 async function socialProfiles(ids) {
   ids = [...new Set(ids.filter(Boolean))].filter(id => !SS.people[id]);
   if (!ids.length) return;
@@ -3124,8 +3346,9 @@ function socialPerson(p, action=true) {
   const btn = self ? '<span class="pill soft">You</span>' : !action ? '' : r ? (r.status === 'accepted' ? '<span class="pill soft">Friends ✓</span>' : r.addressee === mySocialId() ? `<button class="btn sm primary" data-social="accept" data-id="${esc(p.id)}">Accept</button><button class="btn sm" data-social="remove" data-id="${esc(p.id)}">Decline</button>` : `<button class="btn sm" data-social="remove" data-id="${esc(p.id)}">Cancel request</button>`) : `<button class="btn sm primary" data-social="request" data-id="${esc(p.id)}">Add friend</button>`;
   return `<div class="cf-person"><span class="cf-person-avatar">${esc((p.display_name||p.username||'?')[0].toUpperCase())}</span><div class="grow"><strong>${esc(p.display_name||p.username||'Traveler')}</strong><div class="small muted">@${esc(p.username||'traveler')}</div></div><button class="btn sm" data-social="profile" data-id="${esc(p.id)}">Profile</button>${btn}</div>`;
 }
+
 /* ---------- Plan together: group trips and shared savings (Supabase) ---------- */
-const GS = { tab: 'trips', trips: [], tmembers: {}, goals: [], gmembers: {}, loading: false, loaded: false, error: '', busy: false };
+const GS = { journalTab: 'plan', album: {}, albumImages: {}, tab: 'trips', trips: [], tmembers: {}, goals: [], gmembers: {}, loading: false, loaded: false, error: '', busy: false };
 const groupFriends = () => SS.friends.filter(f => f.status === 'accepted').map(f => f.requester === mySocialId() ? f.addressee : f.requester).filter(Boolean);
 const groupWho = (id) => id === mySocialId() ? 'You' : (SS.people[id]?.display_name || SS.people[id]?.username || 'Traveler');
 const groupDates = (s, e) => s ? (e && e !== s ? `${fmtDate(s)} – ${fmtDate(e)}` : fmtDate(s)) : 'Dates to be decided';
@@ -3139,7 +3362,7 @@ async function groupLoad() {
     await socialLoad();
     const sb = sbSocial();
     const [tr, gl] = await Promise.all([
-      sb.from('shared_trips').select('id,owner,title,country,start_date,end_date,plan,updated_at').order('start_date', { ascending: true, nullsFirst: false }),
+      sb.from('shared_trips').select('id,owner,title,country,start_date,end_date,plan,updated_at,editable').order('start_date', { ascending: true, nullsFirst: false }).then(async (r) => { if (r.error && /editable/.test(r.error.message || '')) { GS.needsUpdate = true; return sb.from('shared_trips').select('id,owner,title,country,start_date,end_date,plan,updated_at').order('start_date', { ascending: true, nullsFirst: false }); } return r; }),
       sb.from('goals').select('id,owner,name,target,by_date,trip_id,created_at').order('created_at', { ascending: true })
     ]);
     for (const r of [tr, gl]) if (r.error) throw r.error;
@@ -3154,7 +3377,7 @@ async function groupLoad() {
 }
 async function groupDo(fn) {
   if (GS.busy) return; GS.busy = true;
-  try { await fn(); closeModal(); await groupLoad(); }
+  try { await fn(); closeModal(); await groupLoad(); if (GS.open) gtLoadDetail(GS.open); }
   catch (e) { const st = document.querySelector('#cf-group-status'); if (st) st.textContent = (e && e.message) || 'Something went wrong.'; else { GS.error = (e && e.message) || 'Something went wrong.'; render(); } }
   finally { GS.busy = false; }
 }
@@ -3174,7 +3397,7 @@ async function cfLoadGroupCover(query) {
       const photo = photos[0] || null;
       cfGroupCovers.set(query, photo);
       return photo;
-    }).catch(() => { cfGroupCovers.set(query, null); return null; }).finally(() => cfGroupCoverPending.delete(query)));
+    }).catch(() => { return null; }).finally(() => cfGroupCoverPending.delete(query)));
   }
   return cfGroupCoverPending.get(query);
 }
@@ -3201,19 +3424,15 @@ document.addEventListener('DOMContentLoaded', () => {
 function groupTripCard(t) {
   const mine = t.owner === mySocialId(), mem = GS.tmembers[t.id] || [], me = mem.find(m => m.user_id === mySocialId());
   const going = mem.filter(m => m.status === 'going').length + 1;
-  const goals = GS.goals.filter(g => g.trip_id === t.id);
-  const coverKey = t.country || t.title || '';
-  return `<article class="panel cf-group-trip" style="padding:18px;margin:12px 0">
-    <div class="cf-group-cover" data-group-cover="${esc(coverKey)}" style="background-image:url('${sceneSrc(coverKey)}')" role="img" aria-label="Destination scenery for ${esc(t.country || t.title)}"><span class="cf-cover-credit"></span></div>
-    <div class="row-between" style="align-items:flex-start;gap:12px"><div><h3 style="margin:0">${esc(t.title)}</h3><div class="small muted">${esc(t.country || '')}${t.country ? ' · ' : ''}${esc(groupDates(t.start_date, t.end_date))}</div></div>${mine ? '<span class="pill soft">Your trip</span>' : `<span class="small muted">by ${esc(groupWho(t.owner))}</span>`}</div>
-    <p class="small" style="margin:12px 0 6px"><strong>${going}</strong> going · ${mem.length + 1} in the group</p>
-    <div class="stack" style="gap:4px">${[`<div class="row-between small"><span>${esc(groupWho(t.owner))}</span><span class="pill soft">Organizer</span></div>`, ...mem.map(m => `<div class="row-between small"><span>${esc(groupWho(m.user_id))}</span><span class="row" style="gap:6px">${groupStatusPill(m.status)}${mine ? `<button class="btn sm" data-group="remove-member" data-id="${esc(t.id)}" data-user="${esc(m.user_id)}" aria-label="Remove ${esc(groupWho(m.user_id))}">Remove</button>` : ''}</span></div>`)].join('')}</div>
-    ${goals.length ? `<p class="small muted" style="margin:10px 0 0">Saving for it: ${goals.map(g => esc(g.name)).join(', ')}</p>` : ''}
-    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px">
-      <button class="btn sm" data-group="open-trip" data-id="${esc(t.id)}">See the plan</button>
-      ${mine ? `<button class="btn sm" data-group="invite-trip" data-id="${esc(t.id)}">Invite friends</button>${t.plan?.source && S.trips.items.some(x => x.id === t.plan.source) ? `<button class="btn sm" data-group="refresh-trip" data-id="${esc(t.id)}">Update from my trip</button>` : ''}<button class="btn sm" data-group="delete-trip" data-id="${esc(t.id)}">Delete</button>`
-      : me ? `${me.status !== 'going' ? `<button class="btn sm primary" data-group="trip-status" data-status="going" data-id="${esc(t.id)}">I’m going</button>` : ''}${me.status !== 'declined' ? `<button class="btn sm" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}">Can’t make it</button>` : ''}<button class="btn sm" data-group="leave-trip" data-id="${esc(t.id)}">Leave</button>` : ''}
-    </div></article>`;
+  const items = GS.items[t.id];
+  const status = mine ? '<span class="pill soft">You’re organizing</span>' : me ? `<span class="pill soft">${me.status === 'going' ? 'You’re going' : me.status === 'declined' ? 'You can’t make it' : me.status === 'maybe' ? 'Maybe' : 'Waiting for your answer'}</span>` : '';
+  return `<article class="panel gt-card">
+    <div class="gt-card-photo" data-group-cover="${esc(t.country || t.title || '')}" style="background-image:url('${sceneSrc(t.country || t.title)}')"><span class="cf-cover-credit"></span></div>
+    <button class="gt-card-main" data-group="open-trip" data-id="${esc(t.id)}"><span class="grow"><span class="eyebrow">${esc(t.country || 'GROUP TRIP')}</span><strong class="gt-card-title">${esc(t.title)}</strong><span class="small muted">${esc(groupDates(t.start_date, t.end_date))} · ${going} going${mine ? '' : ` · by ${esc(groupWho(t.owner))}`}</span></span>${icon('chev')}</button>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${status}${t.editable === false ? '<span class="pill soft">Plan: read-only</span>' : '<span class="pill soft">Plan: everyone can edit</span>'}</div>
+    ${me && me.status === 'invited' ? `<div class="gt-rsvp ask" style="margin-top:12px"><strong>Are you going?</strong><div class="gt-rsvp-btns"><button class="btn primary" data-group="trip-status" data-status="going" data-id="${esc(t.id)}">${icon('check')} I’m going</button><button class="btn" data-group="trip-status" data-status="maybe" data-id="${esc(t.id)}">Maybe</button><button class="btn" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}">${icon('x')} Can’t make it</button></div>${t.plan?.rsvp_deadline ? `<p class="small muted">Please respond by ${esc(t.plan.rsvp_deadline)}</p>` : ''}</div>` : ''}
+    <button class="btn sm${me && me.status === 'invited' ? '' : ' primary'}" data-group="open-trip" data-id="${esc(t.id)}" style="margin-top:12px">Open trip plan</button>
+  </article>`;
 }
 function groupGoalCard(g) {
   const mine = g.owner === mySocialId(), mem = GS.gmembers[g.id] || [], me = mem.find(m => m.user_id === mySocialId());
@@ -3229,12 +3448,210 @@ function groupGoalCard(g) {
     <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">${mine ? `<button class="btn sm" data-group="invite-goal" data-id="${esc(g.id)}">Invite friends</button><button class="btn sm" data-group="delete-goal" data-id="${esc(g.id)}">Delete</button>` : me ? `<button class="btn sm" data-group="leave-goal" data-id="${esc(g.id)}">Leave</button>` : ''}</div>
   </article>`;
 }
+/* ---------- Group trip page: shared plan, RSVP, comments, saving together ---------- */
+GS.open = null; GS.items = {}; GS.comments = {}; GS.detailLoading = false; GS.needsUpdate = false;
+function gtCanEdit(t) {
+  if (!t) return false; if (t.owner === mySocialId()) return true;
+  const me = (GS.tmembers[t.id] || []).find((m) => m.user_id === mySocialId());
+  return !!(me && me.status !== "declined" && t.editable !== false && !GS.needsUpdate);
+}
+function gtDayCount(t) {
+  const s = parseDate(t.start_date), e = parseDate(t.end_date);
+  const fromDates = s && e ? Math.round((e - s) / 86400000) + 1 : s ? 1 : 0;
+  const fromItems = Math.max(0, ...(GS.items[t.id] || []).map((i) => i.day_no));
+  return Math.min(30, Math.max(fromDates, fromItems, 1));
+}
+function gtDayLabel(t, n) {
+  if (n === 0) return "Ideas (no day yet)";
+  const s = parseDate(t.start_date); if (!s) return `Day ${n}`;
+  const d = new Date(s.getTime() + (n - 1) * 86400000);
+  return `Day ${n} · ${d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" })}`;
+}
+async function gtLoadDetail(id) {
+  const sb = sbSocial(); if (!sb || !id) return;
+  GS.detailLoading = true; render();
+  try {
+    const [it, cm] = await Promise.all([
+      sb.from("trip_plan_items").select("id,trip_id,day_no,time,text,position,author_id,created_at").eq("trip_id", id).order("day_no").order("position").order("created_at"),
+      sb.from("trip_comments").select("id,trip_id,author_id,body,created_at").eq("trip_id", id).order("created_at")
+    ]);
+    if (it.error || cm.error) { const m = ((it.error || cm.error).message || ""); if (/trip_plan_items|trip_comments/.test(m)) GS.needsUpdate = true; else throw (it.error || cm.error); }
+    GS.items[id] = it.data || []; GS.comments[id] = cm.data || [];
+    await socialProfiles([...GS.items[id].map((i) => i.author_id), ...GS.comments[id].map((c) => c.author_id)]);
+  } catch (e) { GS.error = (e && e.message) || "Could not load this trip."; }
+  finally { GS.detailLoading = false; if (UI.view === "together") render(); }
+}
+function gtRsvp(t) {
+  const mine = t.owner === mySocialId(), mem = GS.tmembers[t.id] || [], me = mem.find((m) => m.user_id === mySocialId());
+  const going = mem.filter((m) => m.status === "going").length + 1, waiting = mem.filter((m) => m.status === "invited").length, out = mem.filter((m) => m.status === "declined").length, maybe = mem.filter((m) => m.status === "maybe").length;
+  const tally = `<span class="small muted">${going} going${waiting ? ` · ${waiting} waiting to answer` : ""}${out ? ` · ${out} can’t make it` : ""}${maybe ? ` · ${maybe} maybe` : ""}</span>`;
+  if (mine) return `<div class="gt-rsvp"><strong>You’re organizing this trip</strong>${tally}</div>`;
+  if (!me) return "";
+  const q = me.status === "invited" ? `<strong>${esc(groupWho(t.owner))} invited you. Are you going?</strong>` : `<strong>${me.status === "going" ? "You’re going" : me.status === "maybe" ? "You might be going" : "You said you can’t make it"}</strong><span class="small muted">You can change this any time.</span>`;
+  return `<div class="gt-rsvp${me.status === "invited" ? " ask" : ""}">${q}<div class="gt-rsvp-btns" role="group" aria-label="Are you going?">
+    <button class="btn${me.status === "going" ? " primary" : ""}" data-group="trip-status" data-status="going" data-id="${esc(t.id)}" aria-pressed="${me.status === "going"}">${icon("check")} I’m going</button>
+    <button class="btn${me.status === "maybe" ? " primary" : ""}" data-group="trip-status" data-status="maybe" data-id="${esc(t.id)}" aria-pressed="${me.status === "maybe"}">Maybe</button>
+    <button class="btn${me.status === "declined" ? " primary" : ""}" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}" aria-pressed="${me.status === "declined"}">${icon("x")} Can’t make it</button></div>${t.plan?.rsvp_deadline ? `<span class="small muted">Please confirm by ${esc(t.plan.rsvp_deadline)}</span>` : ""}${tally}</div>`;
+}
+function gtPlan(t) {
+  const items = GS.items[t.id] || [], can = gtCanEdit(t), mine = t.owner === mySocialId();
+  const n = gtDayCount(t);
+  const days = [...Array(n).keys()].map((i) => i + 1).concat([0]);
+  const row = (i) => `<li class="gt-item"><span class="gt-time">${esc(i.time || "")}</span><span class="grow"><span>${esc(i.text)}</span><span class="small muted">added by ${esc(groupWho(i.author_id))}</span></span>${can ? `<button class="iconbtn" data-group="item-edit" data-id="${esc(i.id)}" aria-label="Edit">${icon("pencil")}</button><button class="iconbtn" data-group="item-del" data-id="${esc(i.id)}" aria-label="Remove">${icon("x")}</button>` : ""}</li>`;
+  const addForm = (d) => can ? `<form class="gt-add" data-group-form="item-add" data-day="${d}"><input name="time" placeholder="Time" maxlength="20" aria-label="Time (optional)"><input name="text" placeholder="${d === 0 ? "Suggest an idea" : "Add a stop or activity"}" maxlength="200" required aria-label="What"><button class="btn sm" type="submit">Add</button></form>` : "";
+  const modeCtl = mine ? `<div class="seg gt-mode" role="group" aria-label="Who can edit the plan">${[["1", "Everyone can edit"], ["0", "Only me"]].map(([v, l]) => `<button data-group="trip-mode" data-id="${esc(t.id)}" data-v="${v}" aria-pressed="${String(t.editable !== false) === (v === "1" ? "true" : "false")}">${l}</button>`).join("")}</div>` : "";
+  const note = t.editable === false
+    ? (mine ? "Only you can change the plan. Everyone else can comment below." : `${esc(groupWho(t.owner))} is keeping the plan read-only. Share your ideas in the comments below.`)
+    : "Everyone on this trip can add, edit and suggest plans.";
+  return `<section class="panel gt-section"><div class="gt-head"><h2>The plan</h2>${modeCtl}</div><p class="small muted" style="margin:4px 0 12px">${note}</p>
+    ${GS.detailLoading && !GS.items[t.id] ? '<p class="muted">Loading the plan…</p>' : days.map((d) => { const list = items.filter((i) => i.day_no === d).sort((a, b) => (a.time || "99").localeCompare(b.time || "99") || a.position - b.position); if (d === 0 && !list.length && !can) return ""; return `<details class="gt-day gt-day-journal" ${list.length ? "open" : ""}><summary>${esc(gtDayLabel(t, d))}${!list.length ? " · Add a memory" : ""}</summary>${list.length ? `<ul class="gt-items">${list.map(row).join("")}</ul>` : `<p class="small muted" style="margin:2px 0 8px">${d === 0 ? "Ideas anyone has that aren’t on a day yet." : "Nothing planned yet."}</p>`}${addForm(d)}</details>`; }).join("")}
+    ${mine && S.trips.items.length ? `<button class="btn sm" data-group="copy-my-trip" data-id="${esc(t.id)}" style="margin-top:8px">Add stops from one of my trips</button>` : ""}
+  </section>`;
+}
+function gtComments(t) {
+  const list = GS.comments[t.id] || [], mine = t.owner === mySocialId();
+  return `<section class="panel gt-section"><h2>Comments</h2><p class="small muted" style="margin:4px 0 12px">${t.editable === false && !mine ? `Ideas, questions and suggestions for ${esc(groupWho(t.owner))}.` : "Ideas, questions and suggestions for the group."}</p>
+    ${list.length ? `<ul class="gt-comments">${list.map((c) => `<li><span class="avatar sm">${esc(groupWho(c.author_id).charAt(0).toUpperCase())}</span><span class="grow"><strong>${esc(groupWho(c.author_id))}</strong> <span class="small muted">${esc(notifAgo(c.created_at))}</span><br>${esc(c.body)}</span>${c.author_id === mySocialId() || mine ? `<button class="iconbtn" data-group="comment-del" data-id="${esc(c.id)}" aria-label="Delete comment">${icon("x")}</button>` : ""}</li>`).join("")}</ul>` : '<p class="small muted">No comments yet.</p>'}
+    <form class="gt-comment-form" data-group-form="comment-add"><textarea name="body" rows="2" maxlength="500" required placeholder="${t.editable === false && !mine ? "Suggest something for the plan…" : "Write a comment…"}" aria-label="Comment"></textarea><button class="btn sm primary" type="submit">Post</button></form></section>`;
+}
+function gtSavings(t) {
+  const goals = GS.goals.filter((g) => g.trip_id === t.id);
+  const meIn = t.owner === mySocialId() || (GS.tmembers[t.id] || []).some((m) => m.user_id === mySocialId() && m.status !== "declined");
+  return `<section class="panel gt-section"><h2>Saving together</h2>${goals.length ? goals.map(groupGoalCard).join("") : `<p class="small muted" style="margin:4px 0 12px">Set a shared goal for this trip. Everyone on the trip is added, and each person updates their own amount.</p>`}
+    ${meIn ? `<button class="btn ${goals.length ? "sm" : "primary"}" data-group="trip-save" data-id="${esc(t.id)}">${goals.length ? "Start another goal" : "Start saving together"}</button>` : ""}</section>`;
+}
+function gtTripView(t) {
+  const mine = t.owner === mySocialId(), me = (GS.tmembers[t.id] || []).find(m => m.user_id === mySocialId());
+  const people = [{ user_id:t.owner, status:'organizer' }, ...(GS.tmembers[t.id] || [])];
+  const tab = GS.journalTab || 'plan';
+  return `<button class="btn sm" data-group="back" style="margin-bottom:14px">Back to group trips</button>
+  <header class="gt-journal-hero" data-group-cover="${esc(t.country || t.title || '')}" style="background-image:url('${sceneSrc(t.country || t.title)}')"><span class="cf-cover-credit"></span><div><div class="eyebrow">OUR TRAVEL JOURNAL</div><h1>${esc(t.title)}</h1><p>${esc(t.country || '')} ${esc(groupDates(t.start_date,t.end_date))}</p></div></header>
+  ${GS.needsUpdate ? '<div class="banner">The shared plan needs the V4.7 database migration.</div>' : ''}
+  ${gtRsvp(t)}
+  <nav class="gt-journal-nav" aria-label="Group trip sections">${[['plan','Our plan'],['album','Album'],['people','People'],['saving','Saving together']].map(([key,label])=>`<button class="btn sm" data-group="journal-tab" data-tab="${key}" aria-pressed="${tab===key}">${label}</button>`).join('')}</nav>
+  ${tab==='plan' ? gtPlan(t)+gtComments(t) : tab==='album' ? gtAlbum(t) : tab==='people' ? `<section class="panel gt-section"><h2>Our people</h2><ul class="gt-people">${people.map(m=>`<li><span class="avatar sm">${esc(groupWho(m.user_id).charAt(0).toUpperCase())}</span><span class="grow">${esc(groupWho(m.user_id))}</span><span class="pill soft">${m.status==='organizer'?'Organizer':m.status==='going'?'Going':m.status==='declined'?'Can’t make it':m.status==='maybe'?'Maybe':'Invited'}</span>${mine&&m.status!=='organizer'?`<button class="iconbtn" data-group="remove-member" data-id="${esc(t.id)}" data-user="${esc(m.user_id)}" aria-label="Remove ${esc(groupWho(m.user_id))}">${icon('x')}</button>`:''}</li>`).join('')}</ul>${mine?`<button class="btn sm" data-group="invite-trip" data-id="${esc(t.id)}">Invite friends</button>`:''}</section>` : gtSavings(t)}
+  ${mine?`<div style="margin:24px 0"><button class="btn sm" data-group="delete-trip" data-id="${esc(t.id)}">Delete group trip</button></div>`:me?`<button class="btn sm" data-group="leave-trip" data-id="${esc(t.id)}">Leave trip</button>`:''}`;
+}
+function gtAlbum(t) {
+  const photos=GS.album[t.id]||[];
+  return `<section class="panel gt-section"><div class="gt-head"><h2>Our album</h2><span class="small muted">Only trip members</span></div><p class="small muted">A place for the memories we make together.</p>
+  <form class="gt-album-upload" data-group-form="album-upload" data-id="${esc(t.id)}"><label class="field">Add a photograph<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label><label class="field">Caption (optional)<input name="caption" maxlength="180" placeholder="A moment to remember"></label><button class="btn primary" type="submit">Add to album</button></form>
+  <p class="small muted" id="gt-album-status" role="status"></p>
+  <div class="gt-album-grid">${photos.map(p=>`<article class="gt-album-photo">${GS.albumImages[p.path]?`<button type="button" data-group="album-view" data-id="${esc(p.id)}" aria-label="View photograph" style="border:0;background:transparent;padding:0;width:100%"><img loading="lazy" src="${esc(GS.albumImages[p.path])}" alt="${esc(p.caption||'Group trip photograph')}"></button>`:'<div class="small muted" style="padding:30px">Photo unavailable</div>'}<div class="gt-album-meta">${esc(p.caption||'A travel memory')}<br><span class="muted">${esc(groupWho(p.author_id))}</span>${p.author_id===mySocialId()?`<br><button class="btn sm" data-group="album-delete" data-id="${esc(p.id)}">Delete photo</button>`:''}</div></article>`).join('')}</div>${!photos.length?'<p class="small muted">No photographs yet. Start your shared album.</p>':''}</section>`;
+}
+async function gtLoadAlbum(tripId) {
+  const sb=sbSocial(); if(!sb||!tripId)return;
+  try {
+    const r=await sb.from('cf_trip_album').select('id,trip_id,author_id,path,caption,created_at').eq('trip_id',tripId).order('created_at',{ascending:false});
+    if(r.error)throw r.error;
+    GS.album[tripId]=r.data||[];
+    for(const p of GS.album[tripId]) {
+      // Signed URLs are renewed whenever the album opens.
+      const link=await sb.storage.from('trip-albums').createSignedUrl(p.path,3600);
+      if(!link.error&&link.data?.signedUrl)GS.albumImages[p.path]=link.data.signedUrl;
+    }
+    if(GS.open===tripId&&GS.journalTab==='album')render();
+  } catch(err) { GS.error='Album unavailable: '+(err.message||'Please check the database migration.'); render(); }
+}
+
+function gtItemForm(t, i) {
+  const n = gtDayCount(t);
+  openModal(`<div class="cf-compose"><h2>Edit plan item</h2><form id="cf-gitem-form" data-id="${esc(i.id)}" class="stack">
+    <label class="field">Day<select name="day">${[...Array(n).keys()].map((k) => k + 1).concat([0]).map((d) => `<option value="${d}" ${d === i.day_no ? "selected" : ""}>${esc(gtDayLabel(t, d))}</option>`).join("")}</select></label>
+    <label class="field">Time<input name="time" maxlength="20" value="${esc(i.time || "")}" placeholder="Optional"></label>
+    <label class="field">What<input name="text" maxlength="200" required value="${esc(i.text)}"></label>
+    <p id="cf-group-status" role="status" class="small"></p>
+    <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Save</button></div></form></div>`);
+}
+function gtSaveForm(t) {
+  openModal(`<div class="cf-compose"><h2>Start saving together</h2><p class="muted">Everyone on ${esc(t.title)} who hasn’t said they can’t make it is added. Each person updates their own amount.</p>
+  <form id="cf-tripsave-form" data-id="${esc(t.id)}" class="stack">
+  <label class="field">Goal name<input name="name" maxlength="60" value="${esc((t.title + " fund").slice(0, 60))}"></label>
+  <label class="field">Target amount (CAD)<input name="target" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Optional"></label>
+  <label class="field">Save by<input name="by" type="date" value="${esc(t.start_date || "")}"></label>
+  <p id="cf-group-status" role="status" class="small"></p>
+  <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Start saving</button></div></form></div>`);
+}
+function gtCopyForm(t) {
+  openModal(`<div class="cf-compose"><h2>Add stops from my trip</h2><p class="muted">Copies the day-by-day stops from one of your trips into this shared plan. Stops already in the plan aren’t added twice. Your notes, budget and Flight Log stay private.</p>
+  <form id="cf-gcopy-form" data-id="${esc(t.id)}" class="stack"><label class="field">Trip<select name="src">${S.trips.items.map((x) => `<option value="${esc(x.id)}" ${x.id === t.plan?.source ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label>
+  <p id="cf-group-status" role="status" class="small"></p>
+  <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Add stops</button></div></form></div>`);
+}
+async function gtAfter(id) { await gtLoadDetail(id); }
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-group]"); if (!b) return;
+  const a = b.dataset.group, id = b.dataset.id, sb = sbSocial();
+  const t = GS.trips.find((x) => x.id === (GS.open || id));
+  if (a === 'journal-tab' && t) { e.stopImmediatePropagation();e.preventDefault();GS.journalTab=b.dataset.tab;GS.error='';render();if(GS.journalTab==='album')gtLoadAlbum(t.id);return; }
+  if (a === 'album-view' && t) { e.stopImmediatePropagation();e.preventDefault();const photo=(GS.album[t.id]||[]).find(p=>p.id===id);if(photo&&GS.albumImages[photo.path])openModal(`<div class="cf-compose"><img src="${esc(GS.albumImages[photo.path])}" alt="${esc(photo.caption||'Trip photograph')}" style="max-width:100%;max-height:75vh;object-fit:contain;border-radius:16px"><p>${esc(photo.caption||'')}</p><button class="btn" data-act="close-modal">Close</button></div>`);return; }
+  if (a === 'album-delete' && t) { e.stopImmediatePropagation();e.preventDefault();const photo=(GS.album[t.id]||[]).find(p=>p.id===id);if(!photo||photo.author_id!==mySocialId()||!confirm('Delete this photo from the album?'))return;const del=await sb.storage.from('trip-albums').remove([photo.path]);if(del.error){GS.error=del.error.message;render();return;}const r=await sb.from('cf_trip_album').delete().eq('id',id).eq('author_id',mySocialId()).select('id');if(r.error||!r.data?.length){GS.error=r.error?.message||'Photo record could not be deleted.';render();return;}delete GS.albumImages[photo.path];await gtLoadAlbum(t.id);return; }
+  if (a === "open-trip") { e.stopImmediatePropagation(); e.preventDefault(); GS.open = id; GS.journalTab='plan'; window.scrollTo(0, 0); render(); gtLoadDetail(id); return; }
+  if (a === "back") { e.stopImmediatePropagation(); e.preventDefault(); GS.open = null; render(); return; }
+  if (a === "trip-mode" && t) { e.stopImmediatePropagation(); e.preventDefault(); const v = b.dataset.v === "1"; t.editable = v; render(); const r = await sb.from("shared_trips").update({ editable: v }).eq("id", t.id); if (r.error) { GS.error = /editable/.test(r.error.message || "") ? "This needs the V4.7 database update in Supabase." : r.error.message; t.editable = !v; render(); } return; }
+  if (a === "item-del" && t) { e.stopImmediatePropagation(); e.preventDefault(); if (!confirm("Remove this from the plan?")) return; const r = await sb.from("trip_plan_items").delete().eq("id", id); if (r.error) { GS.error = r.error.message; render(); } return gtAfter(t.id); }
+  if (a === "item-edit" && t) { e.stopImmediatePropagation(); e.preventDefault(); const i = (GS.items[t.id] || []).find((x) => x.id === id); if (i) gtItemForm(t, i); return; }
+  if (a === "comment-del" && t) { e.stopImmediatePropagation(); e.preventDefault(); if (!confirm("Delete this comment?")) return; const r=await sb.from("trip_comments").delete().eq("id", id).select("id"); if(r.error||!r.data?.length){GS.error=r.error?.message||'Comment was not deleted. Check your permissions.';render();return;} return gtAfter(t.id); }
+  if (a === "trip-save" && t) { e.stopImmediatePropagation(); e.preventDefault(); return gtSaveForm(t); }
+  if (a === "copy-my-trip" && t) { e.stopImmediatePropagation(); e.preventDefault(); return gtCopyForm(t); }
+}, true);
+document.addEventListener("submit", async (e) => {
+  const f = e.target, sb = sbSocial();
+  const isOurs = f.matches('[data-group-form="item-add"],[data-group-form="comment-add"]') || ["cf-gitem-form", "cf-tripsave-form", "cf-gcopy-form"].includes(f.id) || f.matches('[data-group-form="album-upload"]');
+  if (!isOurs) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if(f.matches('[data-group-form="album-upload"]')) {
+    e.stopImmediatePropagation();e.preventDefault();
+    const tripId=f.dataset.id, file=f.querySelector('input[type=file]')?.files?.[0], status=document.getElementById('gt-album-status');
+    if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){if(status)status.textContent='Choose a JPG, PNG or WebP photo under 10 MB.';return;}
+    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=`${tripId}/${mySocialId()}/${crypto.randomUUID()}.${ext}`;
+    if(status)status.textContent='Uploading photograph…';
+    try {const upload=await sb.storage.from('trip-albums').upload(path,file,{contentType:file.type});if(upload.error)throw upload.error;
+      const caption=f.querySelector('[name=caption]')?.value?.trim().slice(0,180)||null;
+      const r=await sb.from('cf_trip_album').insert({trip_id:tripId,path,caption}).select('id').single();
+      if(r.error){await sb.storage.from('trip-albums').remove([path]);throw r.error;}
+      await gtLoadAlbum(tripId);
+    } catch(err){const node=document.getElementById('gt-album-status');if(node)node.textContent=err.message||'Upload failed.';else{GS.error=err.message;render();}}
+    return;
+  }
+  const fd = new FormData(f), t = GS.trips.find((x) => x.id === (GS.open || f.dataset.id)); if (!t) return;
+  const fail = (err) => { const st = f.querySelector("#cf-group-status"); const m = (err && err.message) || "Something went wrong."; if (st) st.textContent = m; else { GS.error = m; render(); } };
+  try {
+    if (f.dataset.groupForm === "item-add") {
+      const text = String(fd.get("text") || "").trim(); if (!text) return;
+      const r = await sb.from("trip_plan_items").insert({ trip_id: t.id, day_no: Number(f.dataset.day) || 0, time: String(fd.get("time") || "").trim() || null, text: text.slice(0, 200), position: (GS.items[t.id] || []).length });
+      if (r.error) throw r.error; return gtAfter(t.id);
+    }
+    if (f.dataset.groupForm === "comment-add") {
+      const body = String(fd.get("body") || "").trim(); if (!body) return;
+      const r = await sb.from("trip_comments").insert({ trip_id: t.id, body: body.slice(0, 500) }); if (r.error) throw r.error; return gtAfter(t.id);
+    }
+    if (f.id === "cf-gitem-form") {
+      const r = await sb.from("trip_plan_items").update({ day_no: Number(fd.get("day")) || 0, time: String(fd.get("time") || "").trim() || null, text: String(fd.get("text") || "").trim().slice(0, 200) }).eq("id", f.dataset.id);
+      if (r.error) throw r.error; closeModal(); return gtAfter(t.id);
+    }
+    if (f.id === "cf-tripsave-form") {
+      const target = fd.get("target") === "" ? null : Number(fd.get("target"));
+      const r = await sb.rpc("cf_start_trip_savings", { p_trip: t.id, p_name: String(fd.get("name") || ""), p_target: target, p_by: fd.get("by") || null });
+      if (r.error) throw r.error; closeModal(); await groupLoad(); return;
+    }
+    if (f.id === "cf-gcopy-form") {
+      const src = S.trips.items.find((x) => x.id === fd.get("src")); if (!src) return;
+      const have = new Set((GS.items[t.id] || []).map((i) => i.day_no + "|" + i.text.trim().toLowerCase()));
+      const rows = []; (groupPlanFrom(src).days || []).forEach((d, k) => (d.stops || []).forEach((s, j) => { const key = (k + 1) + "|" + s.text.trim().toLowerCase(); if (!have.has(key) && k < 60) { have.add(key); rows.push({ trip_id: t.id, day_no: k + 1, time: s.time || null, text: s.text.slice(0, 200), position: j }); } }));
+      if (rows.length) { const r = await sb.from("trip_plan_items").insert(rows); if (r.error) throw r.error; }
+      closeModal(); return gtAfter(t.id);
+    }
+  } catch (err) { fail(err); }
+}, true);
+
 V.together = function () {
   const tabs = `<div class="seg cf-social-tabs">${[['trips', 'Group trips'], ['goals', 'Saving together']].map(([k, l]) => `<button data-group="tab" data-tab="${k}" aria-pressed="${GS.tab === k}">${l}</button>`).join('')}</div>`;
   const head = `<div class="view-head"><div><div class="eyebrow">TRAVEL WITH YOUR CIRCLE</div><h1>Plan together</h1><p>Group trips and savings goals with your friends.</p></div></div>`;
   if (!sbSocial() || !mySocialId()) return head + '<div class="empty"><h3>Sign in to plan with friends</h3></div>';
   if (!GS.loaded && !GS.loading && !GS.error) setTimeout(groupLoad, 0);
-  const needName = SS.loaded && !SS.mine?.username ? `<div class="banner">Choose a username in <button class="btn sm" data-social="settings">Profile & privacy settings</button> so friends can find you and join your plans.</div>` : '';
+  if (GS.open) { const ot = GS.trips.find((x) => x.id === GS.open); if (ot) return (GS.error ? `<div class="banner">${esc(GS.error)}</div>` : '') + gtTripView(ot); if (GS.loaded) GS.open = null; }
+  const needName = cfUsernameBanner();
   let body = '';
   if (GS.loading && !GS.loaded) body = '<p class="muted">Loading your group plans…</p>';
   else if (GS.tab === 'trips') {
@@ -3256,7 +3673,7 @@ function groupTripForm() {
   <label class="field">Trip name<input name="title" maxlength="80" placeholder="Leave blank to use the trip’s name"></label>
   <label class="field">Country<input name="country" maxlength="60"></label>
   <div class="row" style="gap:10px"><label class="field" style="flex:1">Start<input name="start" type="date"></label><label class="field" style="flex:1">End<input name="end" type="date"></label></div>
-  <p class="small muted">Blank dates use the trip’s dates.</p>
+  <label class="field">RSVP by<input name="rsvp_deadline" type="date"></label><p class="small muted">Blank dates use the trip’s dates. RSVP deadline is optional.</p>
   <div><strong class="small">Invite friends</strong>${groupFriendPicker()}</div>
   <p id="cf-group-status" role="status" class="small"></p>
   <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Create group trip</button></div></form></div>`);
@@ -3292,7 +3709,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'open-trip' && trip) return groupPlanSheet(trip);
   if (a === 'invite-trip' && trip) return groupInviteForm('trip', id, (GS.tmembers[id] || []).map(m => m.user_id));
   if (a === 'invite-goal' && goal) return groupInviteForm('goal', id, (GS.gmembers[id] || []).map(m => m.user_id));
-  if (a === 'trip-status') return groupDo(async () => socialCheck(await sb.from('trip_members').update({ status: b.dataset.status }).eq('trip_id', id).eq('user_id', me)));
+  if (a === 'trip-status') { const deadline = trip?.plan?.rsvp_deadline; if (deadline && new Date().toISOString().slice(0,10) > deadline && b.dataset.status !== 'declined') { GS.error = 'The RSVP deadline has passed. Ask the organizer to update your attendance.'; render(); return; } return groupDo(async () => socialCheck(await sb.from('trip_members').update({ status: b.dataset.status }).eq('trip_id', id).eq('user_id', me))); }
   if (a === 'leave-trip' && confirm('Leave this group trip?')) return groupDo(async () => socialCheck(await sb.from('trip_members').delete().eq('trip_id', id).eq('user_id', me)));
   if (a === 'remove-member' && confirm('Remove this person from the trip?')) return groupDo(async () => socialCheck(await sb.from('trip_members').delete().eq('trip_id', id).eq('user_id', b.dataset.user)));
   if (a === 'delete-trip' && confirm('Delete this group trip for everyone? Your own trip in Trips stays.')) return groupDo(async () => socialCheck(await sb.from('shared_trips').delete().eq('id', id)));
@@ -3311,11 +3728,13 @@ document.addEventListener('submit', async (e) => {
     const title = (String(fd.get('title') || '').trim() || src?.title || '').slice(0, 80);
     if (!title) { f.querySelector('#cf-group-status').textContent = 'Give the trip a name or pick one of your trips.'; return; }
     const start = fd.get('start') || src?.start || null, end = fd.get('end') || src?.end || start || null;
+    if (fd.get("rsvp_deadline") && start && fd.get("rsvp_deadline") > start) { f.querySelector("#cf-group-status").textContent = "RSVP deadline must be on or before departure."; return; }
     if (start && end && end < start) { f.querySelector('#cf-group-status').textContent = 'The end date is before the start date.'; return; }
     return groupDo(async () => {
-      const row = await socialCheck(await sb.from('shared_trips').insert({ owner: me, title, country: (String(fd.get('country') || '').trim() || src?.country || null), start_date: start, end_date: end, plan: src ? groupPlanFrom(src) : { days: [] } }).select('id').single());
+      const row = await socialCheck(await sb.from('shared_trips').insert({ owner: me, title, country: (String(fd.get('country') || '').trim() || src?.country || null), start_date: start, end_date: end, plan: { ...(src ? groupPlanFrom(src) : { days: [] }), rsvp_deadline: fd.get("rsvp_deadline") || null } }).select('id').single());
       if (friends.length) await socialCheck(await sb.from('trip_members').insert(friends.map(u => ({ trip_id: row.id, user_id: u }))));
-      GS.tab = 'trips';
+      if (src) { const rows = []; (groupPlanFrom(src).days || []).forEach((d, k) => (d.stops || []).forEach((s2, j) => { if (k < 60) rows.push({ trip_id: row.id, day_no: k + 1, time: s2.time || null, text: s2.text.slice(0, 200), position: j }); })); if (rows.length) { const ri = await sb.from('trip_plan_items').insert(rows); if (ri.error && !/trip_plan_items/.test(ri.error.message || '')) throw ri.error; } }
+      GS.tab = 'trips'; GS.open = row.id; setTimeout(() => gtLoadDetail(row.id), 0);
     });
   }
   if (f.id === 'cf-goal-form') {
@@ -3341,7 +3760,117 @@ document.addEventListener('submit', async (e) => {
   }
 }, true);
 
-V.friends = function() {
+
+function cfAutoUsername(u) { return /^traveler_[0-9a-f]{12}$/.test(String(u || "")); }
+function cfNeedsUsername() { return SS.loaded && (!SS.mine || !SS.mine.username || cfAutoUsername(SS.mine.username)); }
+function cfUsernameBanner() { return cfNeedsUsername() ? `<div class="banner">Choose your username so friends can find you and you get a profile link. <button class="btn sm" data-social="settings">Choose username</button></div>` : ""; }
+function cfWelcome() {
+  const steps = [];
+  if (!(S.prefs.passports || []).length) steps.push(`<a class="btn sm" href="#passport">Add your passport</a>`);
+  if (sbSocial() && cfNeedsUsername()) steps.push(`<button class="btn sm" data-social="settings">Choose a username</button>`);
+  if (!S.prefs.name) steps.push(`<button class="btn sm" data-act="edit-name">Add your name</button>`);
+  if (!steps.length) return "";
+  return `<div class="panel cf-welcome" style="padding:16px 18px;margin:16px 0"><strong>Welcome to Catching Flights</strong><p class="muted small" style="margin:4px 0 12px">A few quick things to make it yours.</p><div class="row" style="flex-wrap:wrap;gap:8px">${steps.join("")}</div></div>`;
+}
+
+/* Compose / edit postcard: "Send to" goes with the Direct option */
+document.addEventListener("change", (e) => {
+  const f = e.target.closest && e.target.closest("form"); if (!f) return;
+  const vis = f.querySelector('select[name="visibility"]'), to = f.querySelector('select[name="recipient"]'); if (!vis || !to) return;
+  if (e.target === to && to.value) vis.value = "direct";
+  if (e.target === vis && vis.value !== "direct") to.value = "";
+  const lab = to.closest("label"); if (lab) lab.style.display = vis.value === "direct" ? "" : "none";
+});
+new MutationObserver(() => { document.querySelectorAll('#modal-root form').forEach((f) => { const vis = f.querySelector('select[name="visibility"]'), to = f.querySelector('select[name="recipient"]'); if (!vis || !to || f.dataset.cfSendTo) return; f.dataset.cfSendTo = "1"; const lab = to.closest("label"); if (lab) lab.style.display = vis.value === "direct" || to.value ? "" : "none"; }); }).observe(document.body, { childList: true, subtree: true });
+/* ---------- Notifications ---------- */
+const NS = { items: [], unread: 0, loaded: false, loading: false, timer: null, error: "" };
+function notifWho(id) { return (SS.people[id] && (SS.people[id].display_name || SS.people[id].username)) || "Someone"; }
+function notifAgo(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + "m"; if (s < 86400) return Math.floor(s / 3600) + "h";
+  if (s < 604800) return Math.floor(s / 86400) + "d"; return new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+}
+function notifText(n) {
+  const who = `<strong>${esc(notifWho(n.actor_id))}</strong>`, d = n.data || {};
+  switch (n.kind) {
+    case "postcard_like": return `${who} liked your postcard from ${esc(d.destination || "your trip")}`;
+    case "postcard_comment": return `${who} commented on your ${esc(d.destination || "")} postcard: “${esc(d.snippet || "")}”`;
+    case "postcard_direct": return `${who} sent you a postcard from ${esc(d.destination || "somewhere lovely")}`;
+    case "friend_request": return `${who} wants to be friends`;
+    case "friend_accepted": return `${who} accepted your friend request`;
+    case "trip_invite": return `${who} invited you to ${esc(d.title || "a group trip")}`;
+    case "trip_rsvp": return `${who} ${d.status === "going" ? "is going on" : "can’t make it to"} ${esc(d.title || "your trip")}`;
+    case "trip_comment": return `${who} commented on ${esc(d.title || "your trip")}: “${esc(d.snippet || "")}”`;
+    case "trip_plan": return `${who} added to the plan for ${esc(d.title || "your trip")}: ${esc(d.snippet || "")}`;
+    case "goal_invite": return `${who} added you to the savings goal ${esc(d.name || "")}`;
+    case "goal_milestone": return Number(d.pct) >= 100 ? `${esc(d.name || "Your goal")} is fully saved: ${fmt(Number(d.total || 0))} of ${fmt(Number(d.target || 0))}` : `${esc(d.name || "Your goal")} is ${Number(d.pct)}% saved, ${fmt(Number(d.total || 0))} of ${fmt(Number(d.target || 0))}`;
+    default: return "New activity";
+  }
+}
+function notifIcon(kind) { return ({ postcard_like: icon("heart"), postcard_comment: icon("chat"), postcard_direct: icon("postcards"), friend_request: icon("together"), friend_accepted: icon("together"), trip_invite: icon("plane"), trip_rsvp: icon("plane"), trip_comment: icon("chat"), trip_plan: icon("plane") })[kind] || icon("money"); }
+function notifLink(n) {
+  if (n.kind === "postcard_direct") return { hash: "postcards", tab: "inbox" };
+  if (n.kind.startsWith("postcard")) return { hash: "postcards", tab: "mine" };
+  if (n.kind.startsWith("friend")) return { hash: "friends" };
+  if (n.kind.startsWith("trip")) return { hash: "together", gtab: "trips", ref: n.ref_id };
+  return { hash: "together", gtab: "goals" };
+}
+/* Your own travel fund (stays on this device, never shared) */
+function notifLocal() {
+  const out = []; const f = (S.money && S.money.fund) || {};
+  const goal = num(f.goalAmount), saved = num(f.saved);
+  if (goal > 0) {
+    const pct = Math.floor(saved / goal * 100);
+    if (pct >= 100) out.push({ id: "local-fund", local: true, kind: "fund", text: `You’ve reached your ${esc(f.goalName || "travel fund")} goal: ${fmt(saved)} saved. Time to book something.`, link: { hash: "money" } });
+    else if (pct >= 75) out.push({ id: "local-fund", local: true, kind: "fund", text: `You’re ${pct}% of the way to your ${esc(f.goalName || "travel fund")} goal. ${fmt(goal - saved)} to go.`, link: { hash: "money" } });
+  }
+  return out;
+}
+async function notifLoad(quiet) {
+  const sb = sbSocial(); if (!sb || !mySocialId() || NS.loading) return;
+  NS.loading = true;
+  try {
+    const r = await sb.from("cf_notifications").select("id,actor_id,kind,ref_id,data,created_at,read_at").order("created_at", { ascending: false }).limit(60);
+    if (r.error) throw r.error;
+    NS.items = r.data || [];
+    await socialProfiles(NS.items.map((n) => n.actor_id).filter(Boolean));
+    NS.unread = NS.items.filter((n) => !n.read_at).length; NS.loaded = true; NS.error = "";
+  } catch (e) { NS.error = /cf_notifications/.test((e && e.message) || "") ? "Notifications need the V4.5 database update in Supabase." : "Couldn’t load notifications."; }
+  finally { NS.loading = false; notifBadge(); if (UI.view === "notifications" && !quiet) render(); }
+}
+function notifBadge() {
+  const b = $("#cf-bell-badge"), bell = $("#cf-bell");
+  if (bell) bell.hidden = !(sbSocial() && mySocialId());
+  if (b) { b.hidden = !NS.unread; b.textContent = NS.unread > 9 ? "9+" : String(NS.unread); }
+  if (bell) bell.setAttribute("aria-label", NS.unread ? `Notifications, ${NS.unread} unread` : "Notifications");
+  try { if (navigator.setAppBadge) NS.unread ? navigator.setAppBadge(NS.unread) : navigator.clearAppBadge(); } catch (e) {}
+}
+function notifStart() {
+  if (NS.timer || !sbSocial() || !mySocialId()) return;
+  notifLoad(true);
+  NS.timer = setInterval(() => { if (document.visibilityState === "visible") notifLoad(true).then(() => { if (UI.view === "notifications") render(); }); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") notifLoad(true).then(() => { if (UI.view === "notifications") render(); }); });
+}
+async function notifMarkAllRead() {
+  const ids = NS.items.filter((n) => !n.read_at).map((n) => n.id); if (!ids.length) return;
+  const now = new Date().toISOString();
+  NS.items.forEach((n) => { if (!n.read_at) n.read_at = now; }); NS.unread = 0; notifBadge();
+  try { await sbSocial().from("cf_notifications").update({ read_at: now }).in("id", ids); } catch (e) {}
+}
+V.notifications = function () {
+  if (!NS.loaded && !NS.loading) setTimeout(() => notifLoad(), 0);
+  const local = notifLocal();
+  const fresh = NS.items.filter((n) => !n.read_at).map((n) => n.id);
+  if (fresh.length) setTimeout(notifMarkAllRead, 1500);
+  const row = (html, link, unread, id, when, kind) => `<li class="cf-notif${unread ? " unread" : ""}"><button class="cf-notif-main" data-act="notif-open" data-hash="${esc(link.hash)}" data-tab="${esc(link.tab || "")}" data-gtab="${esc(link.gtab || "")}" data-ref="${esc(link.ref || "")}"><span class="meicon">${kind === "fund" ? icon("money") : notifIcon(kind)}</span><span class="grow"><span>${html}</span>${when ? `<span class="muted small">${esc(when)}</span>` : ""}</span>${unread ? '<i class="cf-dot" aria-label="Unread"></i>' : ""}</button>${id ? `<button class="iconbtn" data-act="notif-del" data-id="${esc(id)}" aria-label="Dismiss">${icon("x")}</button>` : ""}</li>`;
+  const list = [...local.map((n) => row(n.text, n.link, false, "", "", "fund")), ...NS.items.map((n) => row(notifText(n), notifLink(n), !n.read_at, n.id, notifAgo(n.created_at), n.kind))];
+  return `<div class="view-head"><div><div class="eyebrow">ACTIVITY</div><h1>Notifications</h1><p>Likes, comments, postcards, friend requests, group trips and savings milestones.</p></div></div>
+  ${NS.error ? `<div class="banner">${esc(NS.error)}</div>` : ""}
+  ${NS.loading && !NS.loaded ? '<p class="muted">Loading…</p>' : list.length ? `<ul class="cf-notif-list">${list.join("")}</ul>${NS.items.length ? `<div class="row" style="margin-top:14px"><button class="btn sm" data-act="notif-clear">Clear all</button></div>` : ""}` : '<div class="empty"><h3>You’re all caught up</h3><p class="muted">When friends like or comment on your postcards, invite you to a trip, or your savings hit a milestone, it shows up here.</p></div>'}`;
+};
+
+V.friends = function() { return cfFriendsInner().replace('</div></div>', '</div></div>' + cfUsernameBanner()); };
+function cfFriendsInner() {
   const tab = SS.friendTab;
   const related = SS.friends.map(f => SS.people[f.requester === mySocialId()?f.addressee:f.requester]).filter(Boolean);
   const pending = SS.friends.filter(f=>f.status==='pending');
@@ -3373,11 +3902,13 @@ function socialPostcard(p) {
     <div class="cf-postcard-actions"><button class="btn sm" data-social="like" data-id="${esc(p.id)}">♡ ${likes.length?likes.length:''} Like</button><button class="btn sm" data-social="comments" data-id="${esc(p.id)}">${icon('chat')} Comments</button>${mine?`<button class="btn sm" data-social="edit-post" data-id="${esc(p.id)}">⋯ Edit / privacy</button><button class="btn sm" data-social="delete-post" data-id="${esc(p.id)}">Delete</button>`:''}</div>${SS.commentOpen===p.id?`<div class="cf-comments">${(SS.comments[p.id]||[]).map(c=>`<div class="cf-comment"><strong>${esc(socialName(c.author_id))}</strong> ${esc(c.body)}${(mine||c.author_id===mySocialId())?` <button type="button" class="btn sm" data-social="delete-comment" data-id="${esc(c.id)}" data-post="${esc(p.id)}" aria-label="Delete comment">Delete</button>`:''}</div>`).join('')}<form data-social-form="comment" data-id="${esc(p.id)}"><input name="body" placeholder="Leave a kind note…" maxlength="500" required><button class="btn sm primary">Post</button></form></div>`:''}</article>`;
 }
 V.postcards = function() {
-  const t = SS.tab;
-  const list = SS.profile ? SS.feed.filter(p=>p.author_id===SS.profile.id && (p.visibility==='public'||p.author_id===mySocialId()||p.visibility==='friends'&&socialFriend(p.author_id))) : SS.feed.filter(p=>t==='mine' ? p.author_id===mySocialId()&&!p.recipient_id : t==='inbox' ? p.recipient_id===mySocialId() : t==='sent' ? p.author_id===mySocialId()&&!!p.recipient_id : !p.recipient_id && (t==='explore' ? p.visibility==='public' : p.author_id!==mySocialId()&&socialFriend(p.author_id)&&['public','friends'].includes(p.visibility)));
+  if (SS.tab === 'sent') { SS.tab = 'inbox'; SS.box = 'sent'; }
+  const t = SS.tab, box = SS.box === 'sent' ? 'sent' : 'received';
+  const list = SS.profile ? SS.feed.filter(p=>p.author_id===SS.profile.id && (p.visibility==='public'||p.author_id===mySocialId()||p.visibility==='friends'&&socialFriend(p.author_id))) : SS.feed.filter(p=>t==='mine' ? p.author_id===mySocialId()&&!p.recipient_id : t==='inbox' ? (box==='sent' ? p.author_id===mySocialId()&&!!p.recipient_id : p.recipient_id===mySocialId()) : !p.recipient_id && (t==='explore' ? p.visibility==='public' : p.author_id!==mySocialId()&&socialFriend(p.author_id)&&['public','friends'].includes(p.visibility)));
   const title = SS.profile ? `@${esc(SS.profile.username||'traveler')}` : 'Postcards';
   return `<div class="view-head"><div><div class="eyebrow">STORIES FROM EVERYWHERE</div><h1>${title}</h1><p>Little pieces of the world, sent with love.</p></div><button class="btn primary" data-social="compose">+ Create postcard</button></div>
-    ${SS.profile?`<div class="row" style="margin-bottom:18px"><button class="btn" data-social="back-feed">← Back to feed</button>${socialPerson(SS.profile)}</div>`:`<div class="seg cf-social-tabs">${[['explore','🌍 Explore'],['friends','♡ Friends'],['mine','My Collection'],['inbox','Inbox'],['sent','Sent']].map(([k,l])=>`<button data-social="feed-tab" data-tab="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`}
+    ${SS.profile?`<div class="row" style="margin-bottom:18px"><button class="btn" data-social="back-feed">← Back to feed</button>${socialPerson(SS.profile)}</div>`:`<div class="seg cf-social-tabs">${[['explore','Explore'],['friends','♡ Friends'],['mine','My Collection'],['inbox','Inbox']].map(([k,l])=>`<button data-social="feed-tab" data-tab="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`}
+    ${!SS.profile && t==='inbox' ? `<div class="seg cf-inbox-box" role="group" aria-label="Inbox filter" style="margin:10px 0 6px">${[['received','Received'],['sent','Sent']].map(([k,l])=>`<button data-social="inbox-box" data-box="${k}" aria-pressed="${box===k}">${l}</button>`).join('')}</div><p class="muted small" style="margin:0 0 12px">${box==='sent' ? 'Postcards you sent straight to a friend. Ones you shared with everyone or with friends are in My Collection.' : 'Postcards friends sent straight to you.'}</p>` : ''}
     ${SS.error?`<div class="banner">${esc(SS.error)}</div>`:''}${SS.notice?`<div class="banner">${esc(SS.notice)}</div>`:''}${SS.loading?'<p class="muted">Collecting postcards…</p>':list.length?`<div class="cf-postcard-feed">${list.map(socialPostcard).join('')}</div>`:`<div class="cf-social-empty"><span style="font-size:44px">💌</span><h2>No postcards here yet</h2><p>Every great story starts somewhere. Be the first to share a memory.</p><button class="btn primary" data-social="compose">Create a postcard</button></div>`}${SS.hasMore?'<div class="row" style="justify-content:center;margin:24px 0"><button class="btn primary" data-social="load-more">Load older postcards</button></div>':''}${!SS.profile?socialSettingsFooter():''}`;
 };
 async function socialSearch(q) {
@@ -3392,7 +3923,7 @@ async function socialSearch(q) {
 async function socialMutation(fn) { if(SS.busy)return; SS.busy=true; try { await fn(); await socialLoad(); } catch(e) { socialErr(e); } finally { SS.busy=false; } }
 async function socialCheck(r) { if(r.error)throw r.error; return r.data; }
 function socialCompose() {
-  openModal(`<div class="cf-compose"><div class="eyebrow">A MEMORY WORTH MAILING</div><h2>Write a postcard 💌</h2><p class="muted">A moment, a place, a little piece of your journey.</p><form id="cf-compose-form" class="stack"><label class="field">Destination<input name="destination" maxlength="100" placeholder="Lisbon, Portugal" required></label><label class="field">Travel photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic"></label><label class="field">Your message<textarea name="message" rows="5" maxlength="1500" required placeholder="Wish you were here…"></textarea></label><label class="field">Who can see this?<select name="visibility"><option value="private" ${cfPostcardDefault()==="private"?"selected":""}>🔒 Private · Just me</option><option value="friends" ${cfPostcardDefault()==="friends"?"selected":""}>♡ Friends only</option><option value="public" ${cfPostcardDefault()==="public"?"selected":""}>🌍 Public · Explore</option><option value="direct">💌 Send to a friend</option></select></label><label class="field">Send to (for direct postcards)<select name="recipient"><option value="">Choose a friend</option>${SS.friends.filter(f=>f.status==='accepted').map(f=>{const id=f.requester===mySocialId()?f.addressee:f.requester;return `<option value="${esc(id)}">${esc(socialName(id))}</option>`}).join('')}</select></label><p class="small muted">Direct postcards can only be sent to accepted friends.</p><p class="small" id="cf-compose-status" role="status"></p><div class="actions"><button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Publish postcard</button></div></form></div>`);
+  openModal(`<div class="cf-compose"><div class="eyebrow">A MEMORY WORTH MAILING</div><h2>Write a postcard 💌</h2><p class="muted">A moment, a place, a little piece of your journey.</p><form id="cf-compose-form" class="stack"><label class="field">Destination<input name="destination" maxlength="100" placeholder="Lisbon, Portugal" required></label><label class="field">Travel photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic"></label><label class="field">Your message<textarea name="message" rows="5" maxlength="1500" required placeholder="Wish you were here…"></textarea></label><label class="field">Who can see this?<select name="visibility"><option value="private" ${cfPostcardDefault()==="private"?"selected":""}>🔒 Private · Just me</option><option value="friends" ${cfPostcardDefault()==="friends"?"selected":""}>♡ Friends only</option><option value="public" ${cfPostcardDefault()==="public"?"selected":""}>🌍 Public · Explore</option><option value="direct">💌 Send to a friend</option></select></label><label class="field cf-send-to">Send to a friend<select name="recipient"><option value="">Choose a friend</option>${SS.friends.filter(f=>f.status==='accepted').map(f=>{const id=f.requester===mySocialId()?f.addressee:f.requester;return `<option value="${esc(id)}">${esc(socialName(id))}</option>`}).join('')}</select></label><p class="small muted">Direct postcards can only be sent to accepted friends.</p><p class="small" id="cf-compose-status" role="status"></p><div class="actions"><button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit">Publish postcard</button></div></form></div>`);
 }
 document.addEventListener('submit',async e=>{
   if(e.target.id==='cf-social-search') { e.preventDefault(); await socialSearch(new FormData(e.target).get('q').trim()); return; }
@@ -3420,21 +3951,22 @@ document.addEventListener('submit',async e=>{
       const url=cfMyProfileUrl();const link=form.querySelector('#cf-profile-url');if(link){link.value=url;link.placeholder='';}
       document.querySelectorAll('[data-social="copy-profile"],[data-social="share-profile"]').forEach(el=>el.disabled=!url);
       status.textContent='Settings saved. Your profile link is ready.';
+      { const y = window.scrollY; render(); window.scrollTo(0, y); }
     }catch(err){status.textContent=err.message||'Could not save settings.';}
     finally{btn.disabled=false;}
     return;
   }
-  if(e.target.id==='cf-edit-post-form'){e.preventDefault();const form=e.target,fd=new FormData(form),status=form.querySelector('#cf-edit-status'),btn=form.querySelector('[type=submit]');const visibility=fd.get('visibility'),recipient=fd.get('recipient');if(visibility==='direct'&&!recipient){status.textContent='Choose a friend for a direct postcard.';return;}btn.disabled=true;status.textContent='Saving…';try{const updated=await socialCheck(await sbSocial().from('cf_postcards').update({destination:String(fd.get('destination')).trim(),message:String(fd.get('message')).trim(),visibility,recipient_id:visibility==='direct'?recipient:null}).eq('id',form.dataset.id).eq('author_id',mySocialId()).select('id'));if(!updated?.length)throw Error('Update was not saved.');closeModal();SS.images={};await socialLoad();}catch(err){status.textContent=err.message||'Could not update postcard.';}finally{btn.disabled=false;}return;}
+  if(e.target.id==='cf-edit-post-form'){e.preventDefault();const form=e.target,fd=new FormData(form),status=form.querySelector('#cf-edit-status'),btn=form.querySelector('[type=submit]');const recipient=fd.get('recipient'),visibility=recipient?'direct':fd.get('visibility');if(visibility==='direct'&&!recipient){status.textContent='Choose a friend for a direct postcard.';return;}btn.disabled=true;status.textContent='Saving…';try{const updated=await socialCheck(await sbSocial().from('cf_postcards').update({destination:String(fd.get('destination')).trim(),message:String(fd.get('message')).trim(),visibility,recipient_id:visibility==='direct'?recipient:null}).eq('id',form.dataset.id).eq('author_id',mySocialId()).select('id'));if(!updated?.length)throw Error('Update was not saved.');closeModal();SS.images={};await socialLoad();}catch(err){status.textContent=err.message||'Could not update postcard.';}finally{btn.disabled=false;}return;}
   if(e.target.id!=='cf-compose-form')return;
   e.preventDefault(); const form=e.target, fd=new FormData(form), status=form.querySelector('#cf-compose-status'); const btn=form.querySelector('[type=submit]');
-  const vis=fd.get('visibility'), recipient=fd.get('recipient');
+  const recipient=fd.get('recipient'), vis=recipient?'direct':fd.get('visibility');
   if(vis==='direct'&&!recipient){status.textContent='Choose an accepted friend first.';return;}
   btn.disabled=true; status.textContent='Publishing your postcard…';let imagePath=null;
   try {
     const file=fd.get('photo');
     if(file&&file.size){if(file.size>10*1024*1024)throw Error('Choose an image under 10 MB.');const blob=await shrink(file);const ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';imagePath=`${mySocialId()}/${crypto.randomUUID()}.${ext}`;await socialCheck(await sbSocial().storage.from('postcards').upload(imagePath,blob,{contentType:blob.type||'image/jpeg'}));}
     const record={author_id:mySocialId(),destination:String(fd.get('destination')).trim(),message:String(fd.get('message')).trim(),visibility:vis==='direct'?'direct':vis,recipient_id:vis==='direct'?recipient:null,image_path:imagePath};
-    await socialCheck(await sbSocial().from('cf_postcards').insert(record));closeModal();SS.tab=vis==='direct'?'sent':vis==='private'?'mine':'explore';SS.profile=null;await socialLoad();location.hash='postcards';
+    await socialCheck(await sbSocial().from('cf_postcards').insert(record));closeModal();SS.tab=vis==='direct'?'inbox':vis==='private'?'mine':'explore';if(vis==='direct')SS.box='sent';SS.profile=null;await socialLoad();location.hash='postcards';
   }catch(err){
     if(imagePath){
       const cleanup=await sbSocial().storage.from('postcards').remove([imagePath]);
@@ -3495,14 +4027,15 @@ document.addEventListener('click',async e=>{
   if(a==='share-profile'){const url=cfMyProfileUrl();if(!url)return;if(navigator.share){try{await navigator.share({title:'My Catching Flights profile',url});}catch(err){if(err.name!=='AbortError')prompt('Copy profile link:',url);}}else{try{await navigator.clipboard.writeText(url);b.textContent='Link copied';}catch(err){prompt('Copy profile link:',url);}}return;}
   if(a==='load-more'){SS.feedLimit = Math.min(SS.feedLimit + 80, 999);await socialLoad();return;}
   if(a==='friends-tab'){SS.friendTab=b.dataset.tab;render();return;}
-  if(a==='feed-tab'){SS.tab=b.dataset.tab;SS.profile=null;SS.pendingProfile=null;if(location.hash.startsWith('#u/'))location.hash='postcards';else render();return;}
+  if(a==='inbox-box'){SS.box=b.dataset.box;render();return;}
+  if(a==='feed-tab'){if(b.dataset.tab==='inbox')SS.box='received';SS.tab=b.dataset.tab;SS.profile=null;SS.pendingProfile=null;if(location.hash.startsWith('#u/'))location.hash='postcards';else render();return;}
   if(a==='back-feed'){SS.profile=null;SS.pendingProfile=null;location.hash='postcards';render();return;}
   if(a==='flip'){SS.flipped=SS.flipped===id?null:id;render();return;}
   if(a==='compose'){socialCompose();return;}
   if(a==='delete-comment'){if(!confirm('Delete this comment?'))return;await socialMutation(async()=>{const r=await sbSocial().from('cf_postcard_comments').delete().eq('id',id).select('id');await socialCheck(r);if(!r.data||!r.data.length)throw Error('You can only delete your own comments or comments on your postcards. If this is your postcard, run the V4.4.3 database update in Supabase.');await socialComments(b.dataset.post);});return;}
   if(a==='copy-profile'){const url=cfMyProfileUrl();if(!url)return;try{await navigator.clipboard.writeText(url);b.textContent='Link copied';}catch(err){prompt('Copy your profile link:',url);}return;}
   if(a==='profile'){const p=SS.people[id];if(!p)return;SS.profile=p;SS.tab='explore';if(p.username){location.hash='u/'+encodeURIComponent(p.username);}else{location.hash='postcards';render();}return;}
-  if(a==='request')return socialMutation(async()=>{await socialCheck(await sbSocial().from('friendships').insert({requester:mySocialId(),addressee:id,status:'pending'}));});
+  if(a==='request')return socialMutation(async()=>{await socialCheck(await sbSocial().from('friendships').insert({addressee:id}));});
   if(a==='accept')return socialMutation(async()=>{const f=socialRelation(id);if(!f||f.addressee!==mySocialId())return;await socialCheck(await sbSocial().from('friendships').update({status:'accepted'}).eq('requester',f.requester).eq('addressee',f.addressee).eq('status','pending'));});
   if(a==='remove'){if(!confirm('Remove this friendship or request?'))return;return socialMutation(async()=>{const f=socialRelation(id);if(f)await socialCheck(await sbSocial().from('friendships').delete().eq('requester',f.requester).eq('addressee',f.addressee));});}
   if(a==='comments'){SS.commentOpen=SS.commentOpen===id?null:id;if(SS.commentOpen)try{await socialComments(id);}catch(err){SS.error=err.message;}render();return;}
@@ -3512,15 +4045,14 @@ document.addEventListener('click',async e=>{
     return socialMutation(async()=>{
       const post=SS.feed.find(p=>p.id===id && p.author_id===mySocialId());
       if(!post)throw Error('Your postcard could not be found. Refresh and try again.');
-      const deleted = await socialCheck(await sbSocial().from('cf_postcards').delete().eq('id',id).eq('author_id',mySocialId()).select('id'));
-      if (!deleted || !deleted.length) throw Error('Postcard was not deleted. Refresh and try again.');
-      // Remove the photograph only after the database record is deleted.
-      // If cleanup fails, tell the user rather than hiding the storage leak.
+      // Storage ownership is checked while the postcard still exists.
       if(post.image_path){
         const result=await sbSocial().storage.from('postcards').remove([post.image_path]);
-        if(result.error){SS.notice='Postcard deleted, but its photo could not be removed from storage. Please contact support.';console.warn('Postcard photo cleanup failed:',result.error.message);}
-        delete SS.images[post.image_path];
+        if(result.error)throw Error('Could not remove postcard photograph: '+result.error.message);
       }
+      const deleted=await socialCheck(await sbSocial().from('cf_postcards').delete().eq('id',id).eq('author_id',mySocialId()).select('id'));
+      if(!deleted?.length)throw Error('Postcard record could not be deleted. Its photograph may need to be uploaded again.');
+      if(post.image_path)delete SS.images[post.image_path];
     });
   }
 });
@@ -3557,7 +4089,7 @@ dl.innerHTML = [...COUNTRY.values()].map((f) => f.properties.name).sort().map((n
 document.addEventListener("click", (e) => { const a = e.target.closest('a.navbtn[href="#trips"]'); if (a && UI.view === "trips" && UI.tripId) { UI.tripId = null; render(); } });
 function start(snap) { if (snap && snap.memTab) UI.memTab = snap.memTab; if (snap && snap.tripId) UI.tripId = snap.tripId; route(); connect(); }
 if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({ memTab: UI.memTab, tripId: UI.tripId }));
-window.CFBoot = () => { window.CFBooted = true; start({}); };
+window.CFBoot = () => { window.CFBooted = true; start({}); let tries = 0; const go = () => { if (sbSocial() && mySocialId()) { notifStart(); notifBadge(); socialLoad().then(() => { if (UI.view === 'home') render(); }).catch(() => {}); } else if (++tries < 30) setTimeout(go, 1000); }; setTimeout(go, 800); };
 window.CFRerender = () => scheduleRender();
 })();
 </script>

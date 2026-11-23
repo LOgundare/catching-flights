@@ -1,0 +1,20 @@
+Catching Flights V4.8 - TEST BRANCH ONLY
+
+Plan a Trip now opens a dedicated destination-first creation form.
+Enter a destination, choose Find destination photos, and select a cover.
+The selected image is stored with the trip. An illustrated fallback remains if the photo service is unavailable.
+
+Group Trips: Maybe RSVP and optional RSVP deadline. The deadline is stored inside shared_trips.plan JSONB.
+Run V4.8_RSVP_MIGRATION.sql on your TEST Supabase project before using Maybe.
+The deadline currently blocks late affirmative replies in the interface, not through a server-side policy. Do not rely on it as a security or enforcement boundary.
+
+TESTS
+1. Create trip from Plan a Trip; verify form opens BEFORE a trip exists.
+2. Choose destination and photo; save, refresh, confirm cover persists.
+3. Try photo search with API unavailable; verify trip still saves.
+4. Create a group trip with deadline; check Maybe, Going, Declined using a second account.
+5. Confirm existing personal trips and group itineraries still work.
+6. Test mobile width, Midnight and Sunset themes.
+
+The photo search uses the existing Netlify destination-photos function and its environment configuration.
+No live browser or Supabase integration tests have been performed.
