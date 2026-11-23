@@ -30,3 +30,7 @@ V4.4:
 V4.4.1:
 - Profile & privacy settings now load your profile before opening. Before, opening it from the Me page without visiting Friends or Postcards first showed a blank username and no profile link, even when you had one.
 - Service-worker cache name cf-v441.
+
+V4.4.3: see V4.4.3_DEPLOYMENT.txt
+
+V4.4.4: see V4.4.4_DEPLOYMENT.txt
