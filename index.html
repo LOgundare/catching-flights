@@ -865,6 +865,7 @@ main{max-width:1390px!important;padding-top:100px!important}
 <script src="tax.js"></script>
 <script src="advisories.js"></script>
 <script src="visa.js"></script>
+<script src="visa-all.js"></script>
 <script>
 (function () {
 "use strict";
@@ -969,7 +970,7 @@ const DEFAULTS = {
   places: { items: [] },
   trips: { items: [] },
   memories: { visits: [], photos: [] },
-  prefs: { skin: "", passports: ["CA", "NG"], docs: [] },
+  prefs: { skin: "", passports: [], docs: [] },
   rewards: { programs: [], cards: [], spend: {}, sobeys: false }
 };
 const S = clone(DEFAULTS);
@@ -1238,7 +1239,7 @@ V.home = function () {
     <p>For the places that call your name, the moments worth keeping, and every beautiful somewhere in between.</p>
     <a class="cf-v4-explore" href="#dreams">Explore your dreams <span aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.12em"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </section>
-  ${cfInstallNudge()}
+  ${cfWelcome()}${cfInstallNudge()}
   <div class="cf-v4-stats-label"><span>YOUR JOURNEY, IN NUMBERS</span><span>01 / THE STORY SO FAR</span></div><div class="cf-home-stats" aria-label="Your travel overview"><div class="cf-home-stat"><strong class="num">${countries.size}</strong><span>Countries visited</span></div><div class="cf-home-stat"><strong class="num">${dreams.length}</strong><span>Dream destinations</span></div><div class="cf-home-stat"><strong class="num">${S.trips.items.length}</strong><span>Trips planned</span></div></div>
   <div>
     <div class="panel raised">
@@ -1287,7 +1288,7 @@ V.me = function () {
   return `
   <div class="mehead">
     <span class="avatar" style="width:72px;height:72px;font-size:30px;background:var(--grad)">${esc(name.trim().charAt(0).toUpperCase())}</span>
-    <div><h1>${esc(name)}</h1><p class="muted" style="margin:4px 0 0">${pp.map(passportName).join(" and ") || "No"} passport${pp.length === 1 ? "" : "s"}</p></div>
+    <div><h1>${esc(name)}</h1><p class="muted" style="margin:4px 0 0">${pp.length ? `${pp.map(passportName).join(" and ")} passport${pp.length === 1 ? "" : "s"}` : `<a href="#passport">Add your passport</a>`}</p></div>
   </div>
   <div class="vstats" style="margin-top:18px">
     <div class="vstat"><b class="num">${countries.size}</b><span>countries</span></div>
@@ -1295,7 +1296,7 @@ V.me = function () {
     <div class="vstat"><b class="num">${photos}</b><span>photos</span></div>
   </div>
   <div class="stack section" style="gap:12px">
-    ${row("passport", "passport", "Passport", `${free} countries visa-free · ${(S.prefs.docs || []).length} travel ${(S.prefs.docs || []).length === 1 ? "document" : "documents"}`, warn[0] || "")}
+    ${row("passport", "passport", "Passport", (pp.length ? `${free} countries visa-free · ${(S.prefs.docs || []).length} travel ${(S.prefs.docs || []).length === 1 ? "document" : "documents"}` : "Add your passport to see where you can go"), warn[0] || "")}
     ${row("money", "money", "Money", `${fmt(num(f.saved))} saved${ms.gross ? " · " + fmt(Math.max(0, ms.leftover)) + " free each month" : ""}${pts ? " · " + fmt(pts) + " in points" : ""}`)}
   </div>
   <div class="stack section" style="gap:12px">
@@ -1603,7 +1604,7 @@ function tripBudgetNote(t) {
 /* Map */
 const MAP_CONTINENTS = (() => { const g = {"Africa":["Zimbabwe","Zambia","Saint Helena","Uganda","Tunisia","Togo","Tanzania","eSwatini","S. Sudan","Sudan","South Africa","Somalia","Somaliland","Sierra Leone","Seychelles","Senegal","São Tomé and Principe","Rwanda","Nigeria","Niger","Namibia","Mozambique","Morocco","W. Sahara","Mauritius","Mauritania","Mali","Malawi","Madagascar","Libya","Liberia","Lesotho","Kenya","Guinea-Bissau","Guinea","Ghana","Gambia","Gabon","Ethiopia","Eritrea","Eq. Guinea","Egypt","Djibouti","Côte d'Ivoire","Dem. Rep. Congo","Congo","Comoros","Chad","Central African Rep.","Cabo Verde","Cameroon","Burundi","Burkina Faso","Botswana","Benin","Angola","Algeria"],"Asia":["Yemen","Vietnam","Uzbekistan","Br. Indian Ocean Ter.","United Arab Emirates","Turkmenistan","Turkey","Timor-Leste","Thailand","Tajikistan","Taiwan","Syria","Sri Lanka","South Korea","Singapore","Saudi Arabia","Qatar","Philippines","Pakistan","Oman","North Korea","Nepal","Mongolia","Maldives","Malaysia","Lebanon","Laos","Kyrgyzstan","Kuwait","Kazakhstan","Jordan","Japan","Israel","Palestine","Iraq","Iran","Indonesia","India","Georgia","N. Cyprus","Cyprus","China","Macao","Hong Kong","Cambodia","Myanmar","Brunei","Bhutan","Bangladesh","Bahrain","Azerbaijan","Indian Ocean Ter.","Armenia","Afghanistan","Siachen Glacier"],"South America":["Venezuela","Uruguay","S. Geo. and the Is.","Falkland Is.","Suriname","Peru","Paraguay","Guyana","Ecuador","Colombia","Chile","Brazil","Bolivia","Argentina"],"Europe":["Vatican","Jersey","Guernsey","Isle of Man","United Kingdom","Ukraine","Switzerland","Sweden","Spain","Slovakia","Slovenia","Serbia","San Marino","Russia","Romania","Portugal","Poland","Norway","Netherlands","Montenegro","Moldova","Monaco","Malta","Macedonia","Luxembourg","Lithuania","Liechtenstein","Latvia","Kosovo","Italy","Ireland","Iceland","Hungary","Greece","Germany","France","Åland","Finland","Estonia","Faeroe Is.","Denmark","Czechia","Croatia","Bulgaria","Bosnia and Herz.","Belgium","Belarus","Austria","Andorra","Albania"],"Oceania":["Vanuatu","Micronesia","Marshall Is.","N. Mariana Is.","Guam","American Samoa","Pitcairn Is.","Tonga","Solomon Is.","Samoa","Papua New Guinea","Palau","New Zealand","Niue","Cook Is.","Nauru","Kiribati","Wallis and Futuna Is.","Fr. Polynesia","New Caledonia","Fiji","Australia","Norfolk Island","Ashmore and Cartier Is."],"North America":["U.S. Virgin Is.","Puerto Rico","United States of America","Anguilla","Cayman Is.","Bermuda","British Virgin Is.","Turks and Caicos Is.","Montserrat","Trinidad and Tobago","St. Vin. and Gren.","Saint Lucia","St. Kitts and Nevis","Panama","Nicaragua","Aruba","Curaçao","Mexico","Jamaica","Honduras","Haiti","Guatemala","Grenada","St. Pierre and Miquelon","St-Martin","St-Barthélemy","El Salvador","Dominican Rep.","Dominica","Greenland","Cuba","Costa Rica","Canada","Belize","Barbados","Bahamas","Antigua and Barb.","Sint Maarten"],"Antarctica":["Fr. S. Antarctic Lands","Heard I. and McDonald Is.","Antarctica"]}; const m = {}; Object.entries(g).forEach(([c, list]) => list.forEach((n) => { m[n] = c; })); return m; })();
 /* ---------- Map: layers, tap-a-country card, search, stats ---------- */
-const MAP_LAYERS = [["travel", "My travels"], ["best", "Both passports"], ["CA", "Canadian passport"], ["NG", "Nigerian passport"], ["advisory", "Advisories"]];
+const MAP_LAYERS = [["travel", "My travels"], ["best", "Best of my passports"], ["advisory", "Advisories"]];
 function mapLayerNow() { return UI.view === "passport" ? (UI.passLayer || "best") : (UI.mapLayer || "travel"); }
 const MAP_VISA_COLORS = { free: "#3E9B6B", arrival: "#3F8FBF", apply: "#D9922E", none: "#C9424B", home: "var(--accent)" };
 const MAP_ADV_COLORS = ["#3E9B6B", "#E0B33A", "#D9822E", "#C9424B"];
@@ -1614,7 +1615,11 @@ function mapVisaText(code, days) {
 }
 function mapLayersFor() {
   const pp = (S.prefs.passports || []).filter((p) => supportedVisaPassports.has(p));
-  return MAP_LAYERS.filter(([k]) => k === "travel" || k === "advisory" || (k === "best" ? pp.length > 1 : pp.includes(k)));
+  const out = [["travel", "My travels"]];
+  if (pp.length > 1) out.push(["best", pp.length === 2 ? "Both passports" : "Best of my passports"]);
+  pp.forEach((p) => out.push([p, `${passportName(p)} passport`]));
+  out.push(["advisory", "Advisories"]);
+  return out;
 }
 function mapNiceName(atlas) { const r = VISA_BY_ATLAS.get(atlas); return r ? r.name : atlas; }
 function mapStats() {
@@ -1625,7 +1630,7 @@ function mapStats() {
 }
 function mapBlock() {
   const layers = mapLayersFor();
-  if (UI.view === "passport") { if (!layers.some(([k]) => k === UI.passLayer)) UI.passLayer = layers.some(([k]) => k === "best") ? "best" : (layers.find(([k]) => k !== "travel" && k !== "advisory") || ["advisory"])[0]; }
+  if (UI.view === "passport") { if (!UI.passLayerUser || !layers.some(([k]) => k === UI.passLayer)) UI.passLayer = layers.some(([k]) => k === "best") ? "best" : (layers.find(([k]) => k !== "travel" && k !== "advisory") || ["advisory"])[0]; }
   else if (!layers.some(([k]) => k === UI.mapLayer)) UI.mapLayer = "travel";
   const cur = mapLayerNow();
   return `
@@ -2244,9 +2249,18 @@ const VISA_NOTES = (window.VISA && window.VISA.notes) || {};
 const VISA_BY_ATLAS = new Map(), VISA_BY_ISO = new Map(), VISA_BY_NAME = new Map();
 VISA_ROWS.forEach((r) => { const o = { iso: r[0], name: r[1], atlas: r[2], s: { CA: r[3], NG: r[4] } }; VISA_BY_ISO.set(o.iso, o); VISA_BY_NAME.set(o.name.toLowerCase(), o); if (o.atlas) VISA_BY_ATLAS.set(o.atlas, o); });
 const PASSPORT_LABEL = Object.fromEntries(VISA_ROWS.map(r => [r[0], r[1]]));
-Object.assign(PASSPORT_LABEL, { CA: "Canadian", NG: "Nigerian" });
+Object.assign(PASSPORT_LABEL, { CA: "Canadian", NG: "Nigerian", US: "American", GB: "British", GH: "Ghanaian", JM: "Jamaican", TT: "Trinidadian", BB: "Barbadian", IN: "Indian", PK: "Pakistani", BD: "Bangladeshi", LK: "Sri Lankan", PH: "Filipino", CN: "Chinese", HK: "Hong Kong", JP: "Japanese", KR: "South Korean", VN: "Vietnamese", FR: "French", DE: "German", IE: "Irish", IT: "Italian", ES: "Spanish", PT: "Portuguese", NL: "Dutch", BE: "Belgian", CH: "Swiss", SE: "Swedish", NO: "Norwegian", DK: "Danish", FI: "Finnish", PL: "Polish", GR: "Greek", TR: "Turkish", MX: "Mexican", BR: "Brazilian", CO: "Colombian", AR: "Argentine", CL: "Chilean", PE: "Peruvian", AU: "Australian", NZ: "New Zealand", ZA: "South African", KE: "Kenyan", EG: "Egyptian", MA: "Moroccan", ET: "Ethiopian", CM: "Cameroonian", SN: "Senegalese", CI: "Ivorian", UG: "Ugandan", TZ: "Tanzanian", RW: "Rwandan", ZW: "Zimbabwean", SA: "Saudi", AE: "Emirati", IL: "Israeli", IR: "Iranian", IQ: "Iraqi", LB: "Lebanese", SY: "Syrian", RU: "Russian", UA: "Ukrainian", HT: "Haitian", CU: "Cuban", DO: "Dominican", GY: "Guyanese" });
 const passportName = p => PASSPORT_LABEL[p] || (VISA_BY_ISO.get(p) || {}).name || p;
 const supportedVisaPassports = new Set(["CA", "NG"]);
+/* Every other passport, from the same Passport Index data (Feb 17, 2026). Canadian and Nigerian stay as above. */
+(function loadAllPassports() {
+  const A = window.VISA_ALL; if (!A || !A.p) return;
+  const dest = String(A.dest || "").split(","), C = { F: 0, A: 1, T: 2, E: 3, R: 4, N: 5, H: -1 };
+  Object.entries(A.p).forEach(([p, str]) => {
+    str.split(",").forEach((tok, i) => { const row = VISA_BY_ISO.get(dest[i]); if (!row || !(tok[0] in C)) return; row.s[p] = [C[tok[0]], Number(tok.slice(1)) || 0]; });
+    supportedVisaPassports.add(p);
+  });
+})();
 function passportExpiry(p) { return (S.prefs.docs || []).find(d => d.kind === "Passport" && d.passport === p); }
 const VCAT = { free: ["Visa-free", "#3E9B6B"], arrival: ["Visa on arrival", "#3F8FBF"], apply: ["Apply before you go", "#D9922E"], none: ["No entry", "#C9424B"], home: ["Home", "var(--accent)"] };
 function visaRow(country) {
@@ -2341,10 +2355,10 @@ V.passport = function () {
   const docs = S.prefs.docs || [];
   const ppOpts = VISA_ROWS.filter(r => !pp.includes(r[0])).sort((a,b) => a[1].localeCompare(b[1])).map(r => `<option value="${esc(r[0])}">${esc(r[1])}</option>`).join("");
   return `
-  <div class="view-head"><div><h1>Passport</h1><p>Where your ${pp.map(passportName).join(" and ") || "chosen"} ${pp.length === 1 ? "passport gets" : "passports get"} you in, using whichever one is easier.</p></div></div>
+  <div class="view-head"><div><h1>Passport</h1><p>${pp.length ? `Where your ${pp.map(passportName).join(" and ")} ${pp.length === 1 ? "passport gets" : "passports get"} you in${pp.length > 1 ? ", using whichever one is easier" : ""}.` : "Add your passport below to see where it gets you in visa-free, on arrival, or with a visa."}</p></div></div>
   <div class="cf-passport-grid">${pp.map((p) => { const d = passportExpiry(p); const m = d && d.expires ? monthsUntil(d.expires) : Infinity; const status = m < 0 ? "Expired" : m <= 1 ? "Renew urgently" : m <= 3 ? "Expires within 3 months" : m <= 6 ? "Expires within 6 months" : m <= 12 ? "Renewal reminder" : "Valid"; return `<div class="panel cf-passport-card"><div class="row-between"><strong>${esc(passportName(p))} passport</strong><button class="xbtn" data-act="del-passport" data-p="${esc(p)}" aria-label="Remove ${esc(passportName(p))} passport">${icon("x")}</button></div><label class="field small">Expiry date (optional)<input type="month" data-pp-expiry="${esc(p)}" value="${esc(d?.expires || "")}" aria-label="${esc(passportName(p))} passport expiry"></label><span class="small ${m <= 6 ? "cf-expiry-alert" : "muted"}">${d?.expires ? `${esc(status)} · ${esc(fmtMonth(d.expires))}` : "No expiry date added"}</span></div>`; }).join("")}</div>
   <div class="row" style="margin:12px 0 16px">${ppOpts ? `<label class="sr" for="add-pp">Add passport</label><select id="add-pp" data-act-change="add-passport" style="width:auto;min-height:36px;padding:6px 12px"><option value="">Add nationality / passport…</option>${ppOpts}</select>` : ""}</div>
-  <p class="muted small" style="margin:0 0 12px">You can add any nationality. Visa requirement estimates are currently available only for Canadian and Nigerian passports; other nationalities will show “Check requirements” rather than guessed results. Expiry reminders appear in the app when you open it.</p>
+  <p class="muted small" style="margin:0 0 12px">You can add any nationality. ${supportedVisaPassports.size > 10 ? "Visa estimates come from the Passport Index (February 2026), so" : `Visa estimates are only available for ${[...supportedVisaPassports].map(passportName).join(" and ")} passports, so`} always confirm entry requirements on the destination’s official website. You’ll get an expiry reminder when you open the app.</p>
   <div class="vstats">
     <button class="vstat" data-act="visa-filter" data-f="free"><span class="vdot" style="background:${VCAT.free[1]}"></span><b class="num">${count("free")}</b><span>Visa-free</span></button>
     <button class="vstat" data-act="visa-filter" data-f="arrival"><span class="vdot" style="background:${VCAT.arrival[1]}"></span><b class="num">${count("arrival")}</b><span>On arrival</span></button>
@@ -2888,7 +2902,7 @@ const ACT = {
   "notif-open": (el) => { const h = el.dataset.hash; if (el.dataset.tab) { SS.tab = el.dataset.tab; SS.profile = null; } if (el.dataset.gtab) GS.tab = el.dataset.gtab; if (location.hash === "#" + h) route(); else location.hash = h; },
   "notif-del": async (el) => { const id = el.dataset.id; NS.items = NS.items.filter((n) => n.id !== id); NS.unread = NS.items.filter((n) => !n.read_at).length; notifBadge(); render(); try { await sbSocial().from("cf_notifications").delete().eq("id", id); } catch (e) {} },
   "notif-clear": async () => { if (!confirm("Clear all notifications?")) return; const ids = NS.items.map((n) => n.id); NS.items = []; NS.unread = 0; notifBadge(); render(); try { await sbSocial().from("cf_notifications").delete().in("id", ids); } catch (e) {} },
-  "map-layer": (el) => { if (UI.view === "passport") UI.passLayer = el.dataset.layer; else UI.mapLayer = el.dataset.layer; mapPaint(); },
+  "map-layer": (el) => { if (UI.view === "passport") { UI.passLayer = el.dataset.layer; UI.passLayerUser = true; } else UI.mapLayer = el.dataset.layer; mapPaint(); },
   "map-card-close": (el) => { const b = $("#" + (el.dataset.box || "map-card")); if (b) b.innerHTML = ""; if (window.d3) d3.selectAll("#mapsvg path.country, #visasvg path.country").classed("selected", false); },
   "map-visited": (el) => { openModal(visitForm()); const i = $("#vf-country"); if (i) i.value = el.dataset.country; },
   "map-dream": (el) => { pastedCover = null; window.cfSelectedPhoto = null; openModal(placeForm()); const i = $("#pf-country"); if (i) i.value = el.dataset.country; },
@@ -3071,7 +3085,7 @@ const socialName = (id) => { const p = SS.people[id]; return (p && (p.display_na
 const socialHandle = (id) => (SS.people[id] && SS.people[id].username) || '';
 const socialFriend = (id) => SS.friends.some(f => f.status === 'accepted' && ((f.requester === mySocialId() && f.addressee === id) || (f.addressee === mySocialId() && f.requester === id)));
 const socialRelation = (id) => SS.friends.find(f => f.requester === id && f.addressee === mySocialId() || f.addressee === id && f.requester === mySocialId());
-const socialErr = e => { SS.error = (e && e.message) || String(e); render(); };
+const socialErr = e => { const m = (e && e.message) || String(e); SS.error = /requester_fkey|addressee_fkey|_user_id_fkey|profiles/.test(m) ? 'Choose your username first (Me > Profile, privacy & postcards), then try again.' : m; render(); };
 async function socialProfiles(ids) {
   ids = [...new Set(ids.filter(Boolean))].filter(id => !SS.people[id]);
   if (!ids.length) return;
@@ -3251,7 +3265,7 @@ V.together = function () {
   const head = `<div class="view-head"><div><div class="eyebrow">TRAVEL WITH YOUR CIRCLE</div><h1>Plan together</h1><p>Group trips and savings goals with your friends.</p></div></div>`;
   if (!sbSocial() || !mySocialId()) return head + '<div class="empty"><h3>Sign in to plan with friends</h3></div>';
   if (!GS.loaded && !GS.loading && !GS.error) setTimeout(groupLoad, 0);
-  const needName = SS.loaded && !SS.mine?.username ? `<div class="banner">Choose a username in <button class="btn sm" data-social="settings">Profile & privacy settings</button> so friends can find you and join your plans.</div>` : '';
+  const needName = cfUsernameBanner();
   let body = '';
   if (GS.loading && !GS.loaded) body = '<p class="muted">Loading your group plans…</p>';
   else if (GS.tab === 'trips') {
@@ -3358,6 +3372,18 @@ document.addEventListener('submit', async (e) => {
   }
 }, true);
 
+
+function cfAutoUsername(u) { return /^traveler_[0-9a-f]{12}$/.test(String(u || "")); }
+function cfNeedsUsername() { return SS.loaded && (!SS.mine || !SS.mine.username || cfAutoUsername(SS.mine.username)); }
+function cfUsernameBanner() { return cfNeedsUsername() ? `<div class="banner">Choose your username so friends can find you and you get a profile link. <button class="btn sm" data-social="settings">Choose username</button></div>` : ""; }
+function cfWelcome() {
+  const steps = [];
+  if (!(S.prefs.passports || []).length) steps.push(`<a class="btn sm" href="#passport">Add your passport</a>`);
+  if (sbSocial() && cfNeedsUsername()) steps.push(`<button class="btn sm" data-social="settings">Choose a username</button>`);
+  if (!S.prefs.name) steps.push(`<button class="btn sm" data-act="edit-name">Add your name</button>`);
+  if (!steps.length) return "";
+  return `<div class="panel cf-welcome" style="padding:16px 18px;margin:16px 0"><strong>Welcome to Catching Flights</strong><p class="muted small" style="margin:4px 0 12px">A few quick things to make it yours.</p><div class="row" style="flex-wrap:wrap;gap:8px">${steps.join("")}</div></div>`;
+}
 /* ---------- Notifications ---------- */
 const NS = { items: [], unread: 0, loaded: false, loading: false, timer: null, error: "" };
 function notifWho(id) { return (SS.people[id] && (SS.people[id].display_name || SS.people[id].username)) || "Someone"; }
@@ -3443,7 +3469,8 @@ V.notifications = function () {
   ${NS.loading && !NS.loaded ? '<p class="muted">Loading…</p>' : list.length ? `<ul class="cf-notif-list">${list.join("")}</ul>${NS.items.length ? `<div class="row" style="margin-top:14px"><button class="btn sm" data-act="notif-clear">Clear all</button></div>` : ""}` : '<div class="empty"><h3>You’re all caught up</h3><p class="muted">When friends like or comment on your postcards, invite you to a trip, or your savings hit a milestone, it shows up here.</p></div>'}`;
 };
 
-V.friends = function() {
+V.friends = function() { return cfFriendsInner().replace('</div></div>', '</div></div>' + cfUsernameBanner()); };
+function cfFriendsInner() {
   const tab = SS.friendTab;
   const related = SS.friends.map(f => SS.people[f.requester === mySocialId()?f.addressee:f.requester]).filter(Boolean);
   const pending = SS.friends.filter(f=>f.status==='pending');
@@ -3522,6 +3549,7 @@ document.addEventListener('submit',async e=>{
       const url=cfMyProfileUrl();const link=form.querySelector('#cf-profile-url');if(link){link.value=url;link.placeholder='';}
       document.querySelectorAll('[data-social="copy-profile"],[data-social="share-profile"]').forEach(el=>el.disabled=!url);
       status.textContent='Settings saved. Your profile link is ready.';
+      { const y = window.scrollY; render(); window.scrollTo(0, y); }
     }catch(err){status.textContent=err.message||'Could not save settings.';}
     finally{btn.disabled=false;}
     return;
@@ -3659,7 +3687,7 @@ dl.innerHTML = [...COUNTRY.values()].map((f) => f.properties.name).sort().map((n
 document.addEventListener("click", (e) => { const a = e.target.closest('a.navbtn[href="#trips"]'); if (a && UI.view === "trips" && UI.tripId) { UI.tripId = null; render(); } });
 function start(snap) { if (snap && snap.memTab) UI.memTab = snap.memTab; if (snap && snap.tripId) UI.tripId = snap.tripId; route(); connect(); }
 if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({ memTab: UI.memTab, tripId: UI.tripId }));
-window.CFBoot = () => { window.CFBooted = true; start({}); let tries = 0; const go = () => { if (sbSocial() && mySocialId()) { notifStart(); notifBadge(); } else if (++tries < 30) setTimeout(go, 1000); }; setTimeout(go, 800); };
+window.CFBoot = () => { window.CFBooted = true; start({}); let tries = 0; const go = () => { if (sbSocial() && mySocialId()) { notifStart(); notifBadge(); socialLoad().then(() => { if (UI.view === 'home') render(); }).catch(() => {}); } else if (++tries < 30) setTimeout(go, 1000); }; setTimeout(go, 800); };
 window.CFRerender = () => scheduleRender();
 })();
 </script>
