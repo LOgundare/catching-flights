@@ -731,7 +731,7 @@ textarea.journal { min-height: 140px; font-size: 16px; line-height: 1.6; }
 .gt-card-title{font-family:var(--display);font-style:var(--display-style);font-size:22px;line-height:1.15}
 .gt-rsvp{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin:0 0 14px}
 .gt-rsvp.ask{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
-.gt-rsvp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gt-rsvp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gt-rsvp-btns>:nth-child(3):last-child{grid-column:1/-1}
 .gt-rsvp-btns .btn{justify-content:center;display:inline-flex;align-items:center;gap:6px}
 .gt-rsvp-btns svg,.gt-items svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 .gt-section{padding:18px;margin:0 0 14px}
@@ -888,6 +888,9 @@ main{max-width:1390px!important;padding-top:100px!important}
 .cf-trip-photo-choice.selected,.cf-trip-photo-choice:focus-visible{border-color:var(--accent);outline-offset:2px}
 .cf-trip-photo-choice img{width:100%;height:100px;object-fit:cover;display:block}
 @media(min-width:700px){.cf-trip-photo-results{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<style id="cf-plan-create-style">
+.cf-plan-create h2{font-family:var(--display);font-size:clamp(2rem,5vw,3rem);margin:5px 0 8px}.cf-plan-preview{height:clamp(190px,32vw,290px);border-radius:22px;overflow:hidden;position:relative;margin:20px 0 12px;background:var(--surface)}.cf-plan-preview img{width:100%;height:100%;object-fit:cover}.cf-plan-preview:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(15,19,28,.6));pointer-events:none}.cf-plan-preview-text{position:absolute;bottom:20px;left:22px;right:18px;z-index:1;color:white;display:flex;flex-direction:column;gap:5px}.cf-plan-preview-text span{font-size:10px;letter-spacing:.2em}.cf-plan-preview-text strong{font-family:var(--display);font-size:clamp(24px,5vw,38px);font-weight:400}.cf-plan-photo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}.cf-plan-options{display:flex;gap:9px;overflow-x:auto;margin-bottom:6px}.cf-plan-option{flex:0 0 86px;height:67px;border:2px solid transparent;border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:transparent}.cf-plan-option.selected{border-color:var(--accent)}.cf-plan-option img{width:100%;height:100%;object-fit:cover}.cf-plan-create .field{min-width:0}.cf-plan-create input,.cf-plan-create select{font-size:16px}
 </style>
 </head>
 <body>
@@ -1226,6 +1229,14 @@ async function cfSearchPhotos(place, country) {
   const result = await response.json();
   return Array.isArray(result.photos) ? result.photos : [];
 }
+// Unsplash asks apps to report when a photo is chosen. Runs once per photo per visit, through the Netlify function so the key stays private.
+const cfTrackedPhotos = new Set();
+function cfTrackPhoto(photo) {
+  const id = photo && photo.id;
+  if (!id || cfTrackedPhotos.has(id)) return;
+  cfTrackedPhotos.add(id);
+  (async () => { try { const token = window.CFAccessToken ? await window.CFAccessToken() : ""; if (token) await fetch("/.netlify/functions/destination-photos?track=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + token } }); } catch (e) {} })();
+}
 function cfPhotoAttribution(photo) { return photo ? `<span class="small muted">Photo by <a href="${esc(photo.photographerUrl)}" target="_blank" rel="noopener noreferrer">${esc(photo.photographer)}</a> on <a href="https://unsplash.com/?utm_source=catching_flights&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a></span>` : ""; }
 function coverOf(p) {
   if (p.coverId) return localBlobs.get(p.coverId) || CFBlob.url(p.coverId);
@@ -1406,7 +1417,7 @@ function cfTripCover(t) {
 }
 function cfTripPhotoQuery(t) {
   const place = S.places.items.find(p => p.id === t.placeId);
-  const name = place ? place.name : (t.title && t.title !== 'New trip' ? t.title : '');
+  const name = t.destination || (place ? place.name : (t.title && t.title !== 'New trip' ? t.title : ''));
   return [name, t.country].filter(Boolean).join(', ');
 }
 async function cfTripFindPhotos(t, automatic = false) {
@@ -1415,6 +1426,7 @@ async function cfTripFindPhotos(t, automatic = false) {
   const results = document.getElementById('cf-trip-photo-results');
   if (!query) { if (status) status.textContent = 'Add a destination or country to find photos.'; return; }
   if (automatic && (t.photo || cfTripPhotoRequests.has(t.id + ':' + query))) return;
+  if (automatic) { const own = S.places.items.find(p => p.id === t.placeId); if (own && (own.coverId || own.coverSrc || (own.unsplashPhoto && own.unsplashPhoto.url))) return; }
   if (automatic) cfTripPhotoRequests.add(t.id + ':' + query);
   if (status) status.textContent = 'Finding destination photos...';
   try {
@@ -1422,7 +1434,7 @@ async function cfTripFindPhotos(t, automatic = false) {
     if (UI.tripId !== t.id) return;
     cfPhotoCache.set('trip:' + t.id, photos);
     if (automatic && photos.length && !t.photo) {
-      t.photo = photos[0]; save('trips');
+      t.photo = photos[0]; save('trips'); cfTrackPhoto(photos[0]);
       const hero = document.getElementById('cf-trip-hero-image');
       if (hero) hero.src = photos[0].url;
       const credit = document.getElementById('cf-trip-photo-credit');
@@ -1433,6 +1445,71 @@ async function cfTripFindPhotos(t, automatic = false) {
   } catch (error) {
     if (status) status.textContent = 'Photos are unavailable right now. Your trip is still saved.';
   }
+}
+// A focused creation flow: destination first, itinerary second.
+let cfNewTripPhoto = null;
+let cfNewTripPhotoOptions = [];
+function cfNewTripForm() {
+  cfNewTripPhoto = null;
+  cfNewTripPhotoOptions = [];
+  const dreams = S.places.items.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.country ? ' · ' + esc(p.country) : ''}</option>`).join('');
+  openModal(`<div class="cf-plan-create"><div class="eyebrow">A NEW CHAPTER</div><h2>Where to next?</h2><p class="muted">Make a little room for somewhere wonderful.</p>
+    <div class="cf-plan-preview" id="cf-plan-preview" role="img" aria-label="Destination preview"><img id="cf-plan-preview-img" src="${esc(sceneSrc('travel'))}" alt="Destination scenery"><div class="cf-plan-preview-text"><span>YOUR NEXT ESCAPE</span><strong id="cf-plan-preview-name">Somewhere wonderful</strong></div></div>
+    <div class="cf-plan-photo-row"><button type="button" class="btn sm" id="cf-plan-find">${icon('search')} Find destination photos</button><span id="cf-plan-photo-status" class="small muted" role="status">Add a destination to discover photographs.</span></div>
+    <div class="cf-plan-options" id="cf-plan-options"></div><div id="cf-plan-credit"></div>
+    <form id="cf-plan-create-form" class="stack">
+      <label class="field">Trip name<input name="title" maxlength="80" placeholder="A week in Lisbon" required></label>
+      <label class="field">Destination<input name="destination" maxlength="100" placeholder="Lisbon, Portugal" required></label>
+      <label class="field">Country<input name="country" maxlength="60" placeholder="Portugal"></label>
+      <label class="field">Start from my dreams<select name="place"><option value="">A new destination</option>${dreams}</select></label>
+      <div class="row" style="gap:12px;flex-wrap:wrap"><label class="field" style="flex:1;min-width:130px">Departure<input name="start" type="date"></label><label class="field" style="flex:1;min-width:130px">Return<input name="end" type="date"></label></div>
+      <p class="small muted" id="cf-plan-error" role="alert"></p>
+      <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Create my trip</button></div>
+    </form></div>`);
+  const form = document.getElementById('cf-plan-create-form');
+  const name = form.elements.destination;
+  const title = form.elements.title;
+  const previewName = document.getElementById('cf-plan-preview-name');
+  const previewImage = document.getElementById('cf-plan-preview-img');
+  const status = document.getElementById('cf-plan-photo-status');
+  const find = document.getElementById('cf-plan-find');
+  let request = 0;
+  const updatePreview = () => { previewName.textContent = name.value.trim() || 'Somewhere wonderful'; if (!cfNewTripPhoto) previewImage.src = sceneSrc(name.value.trim() || 'travel'); };
+  name.addEventListener('input', () => { cfNewTripPhoto = null; cfNewTripPhotoOptions = []; document.getElementById('cf-plan-options').replaceChildren(); document.getElementById('cf-plan-credit').replaceChildren(); updatePreview(); });
+  form.elements.place.addEventListener('change', () => { const p = S.places.items.find(p => p.id === form.elements.place.value); if (!p) return; name.value = p.name; form.elements.country.value = p.country || ''; if (!title.value.trim()) title.value = p.name; cfNewTripPhoto = null; updatePreview(); find.click(); });
+  find.addEventListener('click', async () => {
+    const q = name.value.trim(); if (!q) { status.textContent = 'Enter a destination first.'; name.focus(); return; }
+    const current = ++request; find.disabled = true; status.textContent = 'Finding photographs...';
+    try {
+      const photos = await cfSearchPhotos(q, form.elements.country.value.trim());
+      if (current !== request || !form.isConnected) return;
+      cfNewTripPhotoOptions = photos;
+      const box = document.getElementById('cf-plan-options');
+      box.innerHTML = photos.map((photo, i) => `<button type="button" class="cf-plan-option" data-index="${i}" aria-label="Select destination photograph ${i+1}"><img src="${esc(photo.thumb || photo.url)}" alt="${esc(photo.alt || q)}" loading="lazy"></button>`).join('');
+      box.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+        const photo = cfNewTripPhotoOptions[Number(button.dataset.index)]; if (!photo) return;
+        cfNewTripPhoto = photo; previewImage.src = photo.url;
+        document.getElementById('cf-plan-credit').innerHTML = cfPhotoAttribution(photo);
+        box.querySelectorAll('button').forEach(b => b.classList.toggle('selected', b === button));
+        status.textContent = 'Cover selected.';
+      }));
+      if (photos.length && !cfNewTripPhoto) box.querySelector('button').click();
+      status.textContent = photos.length ? 'Choose your favourite cover.' : 'No photos found. Your illustrated cover will be used.';
+    } catch (error) { if (current === request) status.textContent = 'Photos are unavailable. You can still create your trip.'; }
+    finally { if (current === request && find.isConnected) find.disabled = false; }
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const fd = new FormData(form), start = String(fd.get('start') || ''), end = String(fd.get('end') || '');
+    if (start && end && end < start) { document.getElementById('cf-plan-error').textContent = 'Return date must be on or after departure.'; return; }
+    const t = { id: uid(), title: String(fd.get('title') || '').trim(), placeId: String(fd.get('place') || ''), country: String(fd.get('country') || '').trim(), start, end: end || start, budget: 0, status: 'planning', notes: '', days: [], checklist: DEFAULT_CHECK.map(text => ({ id: uid(), text, done: false })) };
+    if (!t.title || !String(fd.get('destination') || '').trim()) return;
+    t.destination = String(fd.get('destination')).trim();
+    if (cfNewTripPhoto) { t.photo = cfNewTripPhoto; cfTrackPhoto(cfNewTripPhoto); }
+    syncDays(t); S.trips.items.push(t); UI.tripId = t.id; UI.tripTab = 'days';
+    closeModal(); change('trips', false); if (location.hash !== '#trips') location.hash = 'trips'; else render();
+    if (!t.photo) cfTripFindPhotos(t, true);
+  });
 }
 function syncDays(t) {
   const s = parseDate(t.start), e = parseDate(t.end || t.start);
@@ -1660,7 +1737,7 @@ function tripDetail(t) {
   <div class="row" style="margin-bottom:12px"><button class="btn ghost" data-act="close-trip">${icon("back")} All trips</button></div>
   <section class="cf-trip-hero" aria-label="Trip destination photograph">
     <img id="cf-trip-hero-image" src="${esc(cfTripCover(t))}" alt="${esc(t.country || t.title || 'Trip destination')}" loading="eager">
-    <div class="cf-trip-hero-overlay"><span class="cf-trip-hero-kicker">YOUR NEXT CHAPTER</span><span class="cf-trip-hero-place">${esc(t.country || 'Somewhere wonderful')}</span></div>
+    <div class="cf-trip-hero-overlay"><span class="cf-trip-hero-kicker">YOUR NEXT CHAPTER</span><span class="cf-trip-hero-place">${esc(t.destination || t.country || 'Somewhere wonderful')}</span></div>
   </section>
   <div class="cf-trip-photo-tools">
     <div id="cf-trip-photo-credit">${cfPhotoAttribution(t.photo)}</div>
@@ -2900,7 +2977,7 @@ const ACT = {
       change("memories", false);
     } else p.status = "dream";
     closeModal(); change("places");
-    if (!id && !coverId && !window.cfSelectedPhoto) { const created = S.places.items[S.places.items.length - 1]; cfSearchPhotos(created.name, created.country).then(photos => { if (!photos.length || created.coverId || created.coverSrc || created.unsplashPhoto) return; created.unsplashPhoto = photos[0]; change("places"); }).catch(() => {}); }
+    if (!id && !coverId && !window.cfSelectedPhoto) { const created = S.places.items[S.places.items.length - 1]; cfSearchPhotos(created.name, created.country).then(photos => { if (!photos.length || created.coverId || created.coverSrc || created.unsplashPhoto) return; created.unsplashPhoto = photos[0]; change("places"); cfTrackPhoto(photos[0]); }).catch(() => {}); }
   },
   "dream-filter": (el) => { UI.dreamFilter = el.dataset.f; render(); },
   "examples": () => {
@@ -2921,13 +2998,13 @@ const ACT = {
     const t = curTrip(); if (!t) return;
     const photo = (cfPhotoCache.get('trip:' + t.id) || [])[Number(el.dataset.index)];
     if (!photo) return;
-    t.photo = photo; save('trips');
+    t.photo = photo; save('trips'); cfTrackPhoto(photo);
     const hero = document.getElementById('cf-trip-hero-image'); if (hero) hero.src = photo.url;
     const credit = document.getElementById('cf-trip-photo-credit'); if (credit) credit.innerHTML = cfPhotoAttribution(photo);
     document.querySelectorAll('.cf-trip-photo-choice').forEach(button => button.classList.toggle('selected', button === el));
     const status = document.getElementById('cf-trip-photo-status'); if (status) status.textContent = 'Cover photo saved.';
   },
-  "new-trip": () => newTrip(null),
+  "new-trip": () => cfNewTripForm(),
   "open-trip": (el) => { UI.tripTab = null; UI.tripId = el.dataset.id; if (location.hash !== "#trips") location.hash = "trips"; else { render(); window.scrollTo(0, 0); } },
   "close-trip": () => { UI.tripId = null; render(); },
   "del-trip": (el) => {
@@ -3152,8 +3229,8 @@ document.addEventListener("submit", async (e) => {
     let file = fd.get("cover"); if ((!file || !file.size) && pastedCover) file = pastedCover;
     let coverId = null;
     if (file && file.size) { try { coverId = await uploadImage(file); } catch (err) { btn.disabled = false; btn.textContent = "Save"; alertIn(form, "The photo didn't upload. Try a smaller one, or save without it."); return; } }
-    if (id) { const p = S.places.items.find((x) => x.id === id); if (p) { Object.assign(p, data); delete p.example; if (coverId) { p.coverId = coverId; delete p.unsplashPhoto; } else if (window.cfSelectedPhoto) { p.unsplashPhoto = window.cfSelectedPhoto; delete p.coverId; delete p.coverSrc; } } }
-    else S.places.items.push(Object.assign({ id: uid(), status: "dream" }, data, coverId ? { coverId } : window.cfSelectedPhoto ? { unsplashPhoto: window.cfSelectedPhoto } : {}));
+    if (id) { const p = S.places.items.find((x) => x.id === id); if (p) { Object.assign(p, data); delete p.example; if (coverId) { p.coverId = coverId; delete p.unsplashPhoto; } else if (window.cfSelectedPhoto) { p.unsplashPhoto = window.cfSelectedPhoto; cfTrackPhoto(window.cfSelectedPhoto); delete p.coverId; delete p.coverSrc; } } }
+    else { if (!coverId && window.cfSelectedPhoto) cfTrackPhoto(window.cfSelectedPhoto); S.places.items.push(Object.assign({ id: uid(), status: "dream" }, data, coverId ? { coverId } : window.cfSelectedPhoto ? { unsplashPhoto: window.cfSelectedPhoto } : {})); }
     closeModal(); change("places");
   } else if (kind === "visit") {
     const id = form.dataset.id;
@@ -3342,11 +3419,11 @@ function groupTripCard(t) {
   const mine = t.owner === mySocialId(), mem = GS.tmembers[t.id] || [], me = mem.find(m => m.user_id === mySocialId());
   const going = mem.filter(m => m.status === 'going').length + 1;
   const items = GS.items[t.id];
-  const status = mine ? '<span class="pill soft">You’re organizing</span>' : me ? `<span class="pill soft">${me.status === 'going' ? 'You’re going' : me.status === 'declined' ? 'You can’t make it' : 'Waiting for your answer'}</span>` : '';
+  const status = mine ? '<span class="pill soft">You’re organizing</span>' : me ? `<span class="pill soft">${me.status === 'going' ? 'You’re going' : me.status === 'declined' ? 'You can’t make it' : me.status === 'maybe' ? 'Maybe' : 'Waiting for your answer'}</span>` : '';
   return `<article class="panel gt-card">
     <button class="gt-card-main" data-group="open-trip" data-id="${esc(t.id)}"><span class="grow"><span class="eyebrow">${esc(t.country || 'GROUP TRIP')}</span><strong class="gt-card-title">${esc(t.title)}</strong><span class="small muted">${esc(groupDates(t.start_date, t.end_date))} · ${going} going${mine ? '' : ` · by ${esc(groupWho(t.owner))}`}</span></span>${icon('chev')}</button>
     <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${status}${t.editable === false ? '<span class="pill soft">Plan: read-only</span>' : '<span class="pill soft">Plan: everyone can edit</span>'}</div>
-    ${me && me.status === 'invited' ? `<div class="gt-rsvp ask" style="margin-top:12px"><strong>Are you going?</strong><div class="gt-rsvp-btns"><button class="btn primary" data-group="trip-status" data-status="going" data-id="${esc(t.id)}">${icon('check')} I’m going</button><button class="btn" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}">${icon('x')} Can’t make it</button></div></div>` : ''}
+    ${me && me.status === 'invited' ? `<div class="gt-rsvp ask" style="margin-top:12px"><strong>Are you going?</strong><div class="gt-rsvp-btns"><button class="btn primary" data-group="trip-status" data-status="going" data-id="${esc(t.id)}">${icon('check')} I’m going</button><button class="btn" data-group="trip-status" data-status="maybe" data-id="${esc(t.id)}">Maybe</button><button class="btn" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}">${icon('x')} Can’t make it</button></div>${t.plan?.rsvp_deadline ? `<p class="small muted">Please respond by ${esc(fmtDate(t.plan.rsvp_deadline))}</p>` : ''}</div>` : ''}
     <button class="btn sm${me && me.status === 'invited' ? '' : ' primary'}" data-group="open-trip" data-id="${esc(t.id)}" style="margin-top:12px">Open trip plan</button>
   </article>`;
 }
@@ -3399,14 +3476,15 @@ async function gtLoadDetail(id) {
 }
 function gtRsvp(t) {
   const mine = t.owner === mySocialId(), mem = GS.tmembers[t.id] || [], me = mem.find((m) => m.user_id === mySocialId());
-  const going = mem.filter((m) => m.status === "going").length + 1, waiting = mem.filter((m) => m.status === "invited").length, out = mem.filter((m) => m.status === "declined").length;
-  const tally = `<span class="small muted">${going} going${waiting ? ` · ${waiting} waiting to answer` : ""}${out ? ` · ${out} can’t make it` : ""}</span>`;
+  const going = mem.filter((m) => m.status === "going").length + 1, waiting = mem.filter((m) => m.status === "invited").length, out = mem.filter((m) => m.status === "declined").length, maybe = mem.filter((m) => m.status === "maybe").length;
+  const tally = `<span class="small muted">${going} going${waiting ? ` · ${waiting} waiting to answer` : ""}${out ? ` · ${out} can’t make it` : ""}${maybe ? ` · ${maybe} maybe` : ""}</span>`;
   if (mine) return `<div class="gt-rsvp"><strong>You’re organizing this trip</strong>${tally}</div>`;
   if (!me) return "";
-  const q = me.status === "invited" ? `<strong>${esc(groupWho(t.owner))} invited you. Are you going?</strong>` : `<strong>${me.status === "going" ? "You’re going" : "You said you can’t make it"}</strong><span class="small muted">You can change this any time.</span>`;
+  const q = me.status === "invited" ? `<strong>${esc(groupWho(t.owner))} invited you. Are you going?</strong>` : `<strong>${me.status === "going" ? "You’re going" : me.status === "maybe" ? "You might be going" : "You said you can’t make it"}</strong><span class="small muted">You can change this any time.</span>`;
   return `<div class="gt-rsvp${me.status === "invited" ? " ask" : ""}">${q}<div class="gt-rsvp-btns" role="group" aria-label="Are you going?">
     <button class="btn${me.status === "going" ? " primary" : ""}" data-group="trip-status" data-status="going" data-id="${esc(t.id)}" aria-pressed="${me.status === "going"}">${icon("check")} I’m going</button>
-    <button class="btn${me.status === "declined" ? " primary" : ""}" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}" aria-pressed="${me.status === "declined"}">${icon("x")} Can’t make it</button></div>${tally}</div>`;
+    <button class="btn${me.status === "maybe" ? " primary" : ""}" data-group="trip-status" data-status="maybe" data-id="${esc(t.id)}" aria-pressed="${me.status === "maybe"}">Maybe</button>
+    <button class="btn${me.status === "declined" ? " primary" : ""}" data-group="trip-status" data-status="declined" data-id="${esc(t.id)}" aria-pressed="${me.status === "declined"}">${icon("x")} Can’t make it</button></div>${t.plan?.rsvp_deadline ? `<span class="small muted">Please respond by ${esc(fmtDate(t.plan.rsvp_deadline))}</span>` : ""}${tally}</div>`;
 }
 function gtPlan(t) {
   const items = GS.items[t.id] || [], can = gtCanEdit(t), mine = t.owner === mySocialId();
@@ -3442,7 +3520,7 @@ function gtTripView(t) {
   <div class="view-head"><div><div class="eyebrow">GROUP TRIP</div><h1>${esc(t.title)}</h1><p>${esc(t.country || "")}${t.country ? " · " : ""}${esc(groupDates(t.start_date, t.end_date))}</p></div></div>
   ${GS.needsUpdate ? `<div class="banner">The shared plan and comments need the V4.7 database update in Supabase.</div>` : ""}
   ${gtRsvp(t)}
-  <section class="panel gt-section"><h2>Who’s coming</h2><ul class="gt-people">${people.map((m) => `<li><span class="avatar sm">${esc(groupWho(m.user_id).charAt(0).toUpperCase())}</span><span class="grow">${esc(groupWho(m.user_id))}</span><span class="pill soft">${m.status === "organizer" ? "Organizer" : m.status === "going" ? "Going" : m.status === "declined" ? "Can’t make it" : "Invited"}</span>${mine && m.status !== "organizer" ? `<button class="iconbtn" data-group="remove-member" data-id="${esc(t.id)}" data-user="${esc(m.user_id)}" aria-label="Remove ${esc(groupWho(m.user_id))}">${icon("x")}</button>` : ""}</li>`).join("")}</ul>
+  <section class="panel gt-section"><h2>Who’s coming</h2><ul class="gt-people">${people.map((m) => `<li><span class="avatar sm">${esc(groupWho(m.user_id).charAt(0).toUpperCase())}</span><span class="grow">${esc(groupWho(m.user_id))}</span><span class="pill soft">${m.status === "organizer" ? "Organizer" : m.status === "going" ? "Going" : m.status === "declined" ? "Can’t make it" : m.status === "maybe" ? "Maybe" : "Invited"}</span>${mine && m.status !== "organizer" ? `<button class="iconbtn" data-group="remove-member" data-id="${esc(t.id)}" data-user="${esc(m.user_id)}" aria-label="Remove ${esc(groupWho(m.user_id))}">${icon("x")}</button>` : ""}</li>`).join("")}</ul>
     ${mine ? `<button class="btn sm" data-group="invite-trip" data-id="${esc(t.id)}">Invite friends</button>` : ""}</section>
   ${gtPlan(t)}${gtComments(t)}${gtSavings(t)}
   <div class="row" style="gap:8px;margin-top:16px">${mine ? `<button class="btn sm" data-group="delete-trip" data-id="${esc(t.id)}">Delete group trip</button>` : me ? `<button class="btn sm" data-group="leave-trip" data-id="${esc(t.id)}">Leave this trip</button>` : ""}</div>`;
@@ -3549,7 +3627,7 @@ function groupTripForm() {
   <label class="field">Trip name<input name="title" maxlength="80" placeholder="Leave blank to use the trip’s name"></label>
   <label class="field">Country<input name="country" maxlength="60"></label>
   <div class="row" style="gap:10px"><label class="field" style="flex:1">Start<input name="start" type="date"></label><label class="field" style="flex:1">End<input name="end" type="date"></label></div>
-  <p class="small muted">Blank dates use the trip’s dates.</p>
+  <label class="field">RSVP by<input name="rsvp_deadline" type="date"></label><p class="small muted">Blank dates use the trip’s dates. RSVP deadline is optional.</p>
   <div><strong class="small">Invite friends</strong>${groupFriendPicker()}</div>
   <p id="cf-group-status" role="status" class="small"></p>
   <div class="actions"><button type="button" class="btn" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">Create group trip</button></div></form></div>`);
@@ -3585,7 +3663,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'open-trip' && trip) return groupPlanSheet(trip);
   if (a === 'invite-trip' && trip) return groupInviteForm('trip', id, (GS.tmembers[id] || []).map(m => m.user_id));
   if (a === 'invite-goal' && goal) return groupInviteForm('goal', id, (GS.gmembers[id] || []).map(m => m.user_id));
-  if (a === 'trip-status') return groupDo(async () => socialCheck(await sb.from('trip_members').update({ status: b.dataset.status }).eq('trip_id', id).eq('user_id', me)));
+  if (a === 'trip-status') { const deadline = trip?.plan?.rsvp_deadline; if (deadline && new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10) > deadline && b.dataset.status !== 'declined') { GS.error = 'The RSVP deadline has passed. Ask the organizer to update your attendance.'; render(); return; } return groupDo(async () => socialCheck(await sb.from('trip_members').update({ status: b.dataset.status }).eq('trip_id', id).eq('user_id', me))); }
   if (a === 'leave-trip' && confirm('Leave this group trip?')) return groupDo(async () => socialCheck(await sb.from('trip_members').delete().eq('trip_id', id).eq('user_id', me)));
   if (a === 'remove-member' && confirm('Remove this person from the trip?')) return groupDo(async () => socialCheck(await sb.from('trip_members').delete().eq('trip_id', id).eq('user_id', b.dataset.user)));
   if (a === 'delete-trip' && confirm('Delete this group trip for everyone? Your own trip in Trips stays.')) return groupDo(async () => socialCheck(await sb.from('shared_trips').delete().eq('id', id)));
@@ -3604,9 +3682,10 @@ document.addEventListener('submit', async (e) => {
     const title = (String(fd.get('title') || '').trim() || src?.title || '').slice(0, 80);
     if (!title) { f.querySelector('#cf-group-status').textContent = 'Give the trip a name or pick one of your trips.'; return; }
     const start = fd.get('start') || src?.start || null, end = fd.get('end') || src?.end || start || null;
+    if (fd.get("rsvp_deadline") && start && fd.get("rsvp_deadline") > start) { f.querySelector("#cf-group-status").textContent = "RSVP deadline must be on or before departure."; return; }
     if (start && end && end < start) { f.querySelector('#cf-group-status').textContent = 'The end date is before the start date.'; return; }
     return groupDo(async () => {
-      const row = await socialCheck(await sb.from('shared_trips').insert({ owner: me, title, country: (String(fd.get('country') || '').trim() || src?.country || null), start_date: start, end_date: end, plan: src ? groupPlanFrom(src) : { days: [] } }).select('id').single());
+      const row = await socialCheck(await sb.from('shared_trips').insert({ owner: me, title, country: (String(fd.get('country') || '').trim() || src?.country || null), start_date: start, end_date: end, plan: { ...(src ? groupPlanFrom(src) : { days: [] }), rsvp_deadline: fd.get("rsvp_deadline") || null } }).select('id').single());
       if (friends.length) await socialCheck(await sb.from('trip_members').insert(friends.map(u => ({ trip_id: row.id, user_id: u }))));
       if (src) { const rows = []; (groupPlanFrom(src).days || []).forEach((d, k) => (d.stops || []).forEach((s2, j) => { if (k < 60) rows.push({ trip_id: row.id, day_no: k + 1, time: s2.time || null, text: s2.text.slice(0, 200), position: j }); })); if (rows.length) { const ri = await sb.from('trip_plan_items').insert(rows); if (ri.error && !/trip_plan_items/.test(ri.error.message || '')) throw ri.error; } }
       GS.tab = 'trips'; GS.open = row.id; setTimeout(() => gtLoadDetail(row.id), 0);
@@ -3674,7 +3753,7 @@ function notifText(n) {
     case "friend_request": return `${who} wants to be friends`;
     case "friend_accepted": return `${who} accepted your friend request`;
     case "trip_invite": return `${who} invited you to ${esc(d.title || "a group trip")}`;
-    case "trip_rsvp": return `${who} ${d.status === "going" ? "is going on" : "can’t make it to"} ${esc(d.title || "your trip")}`;
+    case "trip_rsvp": return `${who} ${d.status === "going" ? "is going on" : d.status === "maybe" ? "might join" : "can’t make it to"} ${esc(d.title || "your trip")}`;
     case "trip_comment": return `${who} commented on ${esc(d.title || "your trip")}: “${esc(d.snippet || "")}”`;
     case "trip_plan": return `${who} added to the plan for ${esc(d.title || "your trip")}: ${esc(d.snippet || "")}`;
     case "goal_invite": return `${who} added you to the savings goal ${esc(d.name || "")}`;
