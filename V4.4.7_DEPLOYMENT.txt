@@ -1,0 +1,34 @@
+Catching Flights V4.4.7
+
+1. Supabase > SQL Editor: run V4.4.3_DATABASE_UPDATE.sql (safe to run more than once).
+   Also run PROFILE_CREATE_FIX.sql if you haven't yet.
+2. Upload the CONTENTS of this folder to your test branch (free), check it, then to main on the 27th (15 credits).
+   Include the new fonts folder.
+
+New in V4.4.7 (no database changes):
+- Map removed from the menu again. It lives in Memories > Map (and on the Passport page).
+
+From V4.4.6:
+- The Passport page now has the full interactive map (search, map views, tap-a-country card, zoom). It opens on a new "Both passports" view, which colours each country by whichever passport is easier.
+- On phones, My travel documents (add an ETA, visa or passport expiry) now sits above the long visa lists. iPad and computer layout is unchanged.
+
+From V4.4.5:
+- The Passport page map is tappable and zoomable too, opens the same country card, and links to the full map.
+
+From V4.4.4:
+- Map: tap any country for a card with your visits, trips and dream places there, entry rules for each passport, and the Canadian travel advisory, plus Mark as visited / Add a dream place / Plan a trip buttons.
+- Map views: My travels, Canadian passport, Nigerian passport, Advisories (countries coloured to match, with a legend).
+- Find a country: search box that zooms to the country and opens its card.
+- Travel stats above the map: countries, continents, share of the world, dream countries.
+- Full country names (e.g. "Bosnia and Herzegovina") now match the map everywhere.
+- Add to your home screen: step-by-step guide for iPhone, iPad, Android and computers (Me page), a one-tap Install button on Android/Chrome, and a dismissible reminder on Home for phone users who haven't added it yet.
+
+Also includes everything from V4.4.3:
+- Fixes "permission denied for table shared_trips" on Plan together (database update, step 1).
+- You can delete any comment on your own postcards, and your own comments anywhere (database update + app).
+- Photo search only works for signed-in users. Strangers can no longer use up your Unsplash limit or Netlify credits.
+- Fonts (DM Serif Display, Lora, Parisienne) are hosted with the app in /fonts instead of loaded from Google. Licences are in /fonts.
+- Profile, privacy & postcards uses a line icon that matches the other Me rows.
+- Service-worker cache cf-v443; fonts cached for a year.
+
+Tested locally against a copy of the database with all migrations (reproduced the shared_trips error first, then confirmed the fix), plus the photo function with and without a sign-in. Not yet tested on your live Supabase or Netlify.
