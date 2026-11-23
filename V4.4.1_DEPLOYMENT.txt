@@ -1,0 +1,18 @@
+Catching Flights V4.4.1: Plan together + first-time username fix
+
+Before uploading:
+1. In Supabase SQL Editor, run PROFILE_CREATE_FIX.sql (safe to run more than once). Nothing else is needed: the group trip and savings tables were created by the original setup and are already in your project.
+
+Deploy (15 Netlify credits):
+2. Upload the CONTENTS of this folder to the GitHub repository root in one commit.
+
+New in V4.4:
+- Plan together (in the menu): group trips and shared savings goals with friends.
+  - Start a group trip from one of your trips (or a new idea) and invite friends. They see the name, dates and the day-by-day plan (day titles and stops). Your Flight Log, budget, notes and stop notes are not shared.
+  - Friends answer "I'm going" or "Can't make it", or leave. You can invite more friends, remove people, refresh the plan from your trip, or delete the group trip (your own trip stays).
+  - Shared savings goals: name, optional target and date, optional link to a group trip. Everyone sees each person's amount and the total. Each person can only change their own amount.
+- Profile & privacy settings now create your profile the first time (fixes "Profile not found").
+- Username max 24 characters, display name max 40, matching the database.
+
+Tested locally against a copy of the database with all migrations applied, using two accounts plus a stranger account: friends can join and update only their own amount; strangers see nothing; only friends can be invited. Not yet tested on your live Supabase.
+- Profile & privacy settings load your saved username before opening, so the profile link always shows.

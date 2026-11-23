@@ -1,0 +1,19 @@
+CATCHING FLIGHTS V4.4.2 - BRANCH TEST BUILD
+
+Changes relative to V4.4.1
+- Shared Sunset typography tokens across Daylight, Golden Hour, and Midnight themes.
+- Destination photos on group-trip cards and shared-plan modal, using existing Unsplash Netlify function. Fallback artwork remains if Unsplash is unavailable.
+- Profile settings show a draft link as the username is typed. The link buttons remain disabled until saving succeeds. After saving, the app verifies the saved profile row before enabling Copy/Share.
+- Copy/Share provides clipboard or manual-copy fallback where native sharing is unavailable.
+- Updated service-worker cache version.
+- No group postcards. No database schema changes in this patch.
+
+DEPLOY TO A GITHUB TEST BRANCH FIRST
+1. Extract the ZIP. Upload its contents to the ROOT of your test branch.
+2. A GitHub branch alone does not create a separate Netlify URL. Configure a branch deploy or deploy preview in Netlify to test without replacing production.
+3. Verify the branch URL has a working Supabase auth redirect. Do not change the production Site URL casually; configure the exact branch URL in Supabase Redirect URLs if required.
+4. If not already applied, PROFILE_CREATE_FIX.sql from V4.4.1 is still required for new profile creation. Do not rerun older setup scripts.
+5. Test in a browser with two signed-in accounts: profile save, link copy/share, opening shared link, friend search, group trip cards/plan, invite/RSVP, saving goal own amount, all four themes, and image fallback if Unsplash is unavailable.
+6. Confirm privacy with a nonmember account before promoting the branch.
+
+Validation performed: JavaScript syntax, ZIP integrity, and static code review. Not tested against live Supabase, Netlify, or in authenticated browser sessions. This is a candidate for testing, not a guarantee of a bug-free production release.
