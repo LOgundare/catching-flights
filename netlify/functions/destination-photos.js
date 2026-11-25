@@ -19,6 +19,15 @@ exports.handler = async (event) => {
   const key = process.env.UNSPLASH_ACCESS_KEY;
   if (!key) return json(503, { error: "Unsplash not configured" });
   if (!(await signedIn(event))) return json(401, { error: "Sign in to search photos" });
+  // A photo was chosen as a cover: report it to Unsplash, as their API guidelines require.
+  const track = String(event.queryStringParameters?.track || "");
+  if (track) {
+    if (!/^[A-Za-z0-9_-]{5,40}$/.test(track)) return json(400, { error: "Bad photo id" });
+    try {
+      const r = await fetch("https://api.unsplash.com/photos/" + track + "/download", { headers: { Authorization: "Client-ID " + key, "Accept-Version": "v1" } });
+      return json(r.ok ? 200 : 502, { ok: r.ok });
+    } catch (e) { return json(502, { ok: false }); }
+  }
   const q = String(event.queryStringParameters?.q || "").trim().slice(0, 120);
   if (!q) return json(400, { error: "Missing destination" });
   try {

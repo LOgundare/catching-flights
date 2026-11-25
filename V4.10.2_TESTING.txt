@@ -1,0 +1,11 @@
+V4.10.2 PRIVACY TEST
+1. Run V4.10.2_REVIEW_PRIVACY.sql in your TEST Supabase project before deploying the app.
+2. Sign in as A and B (accepted friends). A adds a review. B should see it under default All friends.
+3. A chooses Just me. Wait for save; refresh B: review must disappear.
+4. A chooses Ones I choose, selects one review. B sees only that review.
+5. Disconnect A's internet, attempt to change privacy: app must report failure and not claim it saved.
+6. Unfriend B: B must lose review access after refresh.
+7. Check notifications created BEFORE a review was hidden: older notification payloads may retain country, place, rating. These are not purged by this migration.
+8. Check a third unrelated account: cannot read reviews through Supabase API.
+NOTE: 'All friends' is the existing default, NOT globally public. This build does not introduce worldwide-public reviews.
+NOTE: Existing signed URLs, screenshots, notifications, or previously fetched data cannot be revoked retroactively.

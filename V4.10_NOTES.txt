@@ -1,0 +1,17 @@
+Catching Flights V4.10 (built on V4.9.1)
+
+Run first, in the Supabase SQL Editor:
+  V4.10_FRIEND_REVIEWS.sql
+  (Also V4.9_ALBUM_AND_DELETE_FIX.sql if you have not run it yet.)
+Your test branch and live site share one database, so this applies to both. It is safe for the live app and safe to run more than once.
+
+What's new
+- Reviews: "Been there" in Memories is now Reviews. Friends see them by default (All friends). Each person can switch to "Ones I choose" or "Just me".
+- Friends who've been: a compact row at the bottom of dreams, trips and group trip plans, with the friends' average rating. Tap to read the reviews.
+- Profiles open on Memories: a map of countries reviewed, reviews, and an album of postcard and group trip photos. Me has a new "My profile" row.
+- Notification when a friend reviews a country you have saved as a dream.
+- Memories album also shows photos you posted on postcards and in group trip albums.
+- Postcards show like and comment counts and the latest two comments.
+- Save for this: pick the dream or trip you're saving for. Everything else lines up after it, cheapest first. Booked trips leave the line-up.
+
+Tested against a local copy of the database: sharing on save, editing, Just me / Ones I choose / All friends, deleting a memory, the dream notification, friends-only access, postcards and group trips.
