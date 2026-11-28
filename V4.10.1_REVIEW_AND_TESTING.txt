@@ -1,0 +1,29 @@
+CATCHING FLIGHTS V4.10.1 - REVIEWED TEST BUILD
+Based on user-supplied V4.10. This is a test candidate, not a certified production release.
+
+CHANGES
+- Refined Reviews, friend profiles, map cards, album grids, and sharing controls.
+- Added gentle entrance transitions and image motion, respecting reduced-motion preferences.
+- Consistent typography uses existing theme font variables. No new decorative emojis.
+- Refreshes friend-profile signed album images after 45 minutes instead of displaying expired URLs indefinitely.
+- When review sharing is reduced, deletes now-private reviews before upserting visible ones.
+- Updated service-worker cache key.
+
+SOURCE REVIEW FINDINGS / REMAINING RISKS
+1. Friend reviews are readable by accepted friends according to cf_reviews RLS. The All friends / Ones I choose / Just me selection is stored in client preferences and implemented by synchronizing or deleting rows. It is NOT a server-side per-review privacy rule. If synchronization fails or the user is offline, a previously shared review can remain visible to friends until synchronization succeeds. For strict privacy, add server-enforced visibility columns and policies in a future migration.
+2. The V4.10_FRIEND_REVIEWS.sql migration changes the cf_notifications kind CHECK constraint. Check your current notification kinds before applying to an established database. It also creates a SECURITY DEFINER trigger that reads private_docs; test under both accounts.
+3. The postcard feed loads up to 1000 comments per 100 postcards for initial comment previews. Very active feeds may display incomplete counts.
+4. Friend-profile photo links are signed for one hour and refreshed when the profile is rendered after 45 minutes; images already on an open page are not refreshed until re-render.
+5. Live authenticated Supabase, Netlify Functions, photo API, and real-device flows have NOT been exercised in this environment.
+
+DATABASE
+No new SQL for V4.10.1. V4.10_FRIEND_REVIEWS.sql is included unchanged from the supplied V4.10 package. Run it on a test database only if not already applied. Do not rerun all historical migrations.
+
+TEST BEFORE MERGING
+- Review: share All friends, switch to Ones I choose, switch to Just me; check from another account after each change and after refreshing.
+- Review: edit and delete a memory; confirm friend's profile updates and review notification behavior.
+- Friend profile: open map, reviews and photo album; revisit after an hour and verify images load.
+- Postcards: like, comment, delete own comment and postcard; verify counts.
+- Group trips: destination cover, album upload/delete, RSVP and Saving Together.
+- Theme check: Sunset, Midnight and others on mobile and desktop; test reduced motion.
+- Verify production and test sites do not unintentionally share database when testing privacy changes.

@@ -1,0 +1,10 @@
+Catching Flights V4.10.4 (your V4.10.3 plus two fixes)
+
+SQL: run V4.10.3_FRIEND_ONLY_REVIEWS.sql if you haven't yet. V4.10.2_REVIEW_PRIVACY.sql is optional and can be skipped; V4.10.3 replaces its rules either way.
+
+Fixes
+- Places logged in Memories before reviews existed are shared with friends the next time the app opens (V4.10.3 only shared ones you re-saved).
+- Reviews whose memory was deleted on another device are cleaned up on the next open.
+- Wording: the review note no longer mentions trip ratings and private notes, which Trips doesn't have.
+
+Tested against a local copy of the database with V4.10, V4.10.2 and V4.10.3 SQL applied: saving shares with friends, the dream notification, older memories shared on open, deleting removes the review, non-friends can't read reviews, postcards and group trips still load.

@@ -1,0 +1,14 @@
+V4.10.3 FRIEND-ONLY REVIEWS
+
+Run V4.10.3_FRIEND_ONLY_REVIEWS.sql in Supabase before deployment.
+Reviews are visible only to the author and accepted friends.
+No review-sharing toggles remain. Postcard privacy and private trip notes are unchanged.
+
+TEST WITH TWO ACCOUNTS:
+1. Create a review and confirm a friend can read it.
+2. Remove the friendship and confirm the former friend can no longer retrieve it.
+3. Confirm a nonfriend cannot retrieve review rows through the API.
+4. Confirm your own reviews remain visible.
+5. Check review notifications and all other social features.
+
+Checks: static syntax only. Live Supabase and browser integration not tested.

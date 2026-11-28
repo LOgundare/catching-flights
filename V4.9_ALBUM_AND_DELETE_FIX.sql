@@ -1,5 +1,6 @@
 -- Catching Flights V4.9 test migration.
--- Run on the test Supabase project after the existing group-trip migrations.
+-- Your test branch and live site share one Supabase database, so this applies to both. Safe for the live app.
+-- Run after the existing group-trip migrations. Safe to run more than once.
 -- Does not change or delete existing trip or postcard records.
 BEGIN;
 
@@ -30,7 +31,7 @@ FOR INSERT TO authenticated WITH CHECK (
   author_id=auth.uid() AND app.can_see_trip(trip_id)
   AND (EXISTS(SELECT 1 FROM public.shared_trips t WHERE t.id=trip_id AND t.owner=auth.uid())
        OR EXISTS(SELECT 1 FROM public.trip_members m
-                 WHERE m.trip_id=trip_id AND m.user_id=auth.uid() AND m.status IN ('going','maybe')))
+                 WHERE m.trip_id=cf_trip_album.trip_id AND m.user_id=auth.uid() AND m.status IN ('going','maybe')))
 );
 DROP POLICY IF EXISTS "cf trip album delete" ON public.cf_trip_album;
 CREATE POLICY "cf trip album delete" ON public.cf_trip_album
@@ -50,7 +51,7 @@ WITH CHECK (
             WHERE t.id::text=(storage.foldername(name))[1]
             AND (t.owner=auth.uid() OR EXISTS(
                 SELECT 1 FROM public.trip_members m WHERE m.trip_id=t.id
-                AND m.user_id=auth.uid() AND m.status IN ('going','maybe')))
+                AND m.user_id=auth.uid() AND m.status IN ('going','maybe'))))
 );
 DROP POLICY IF EXISTS "cf album read" ON storage.objects;
 CREATE POLICY "cf album read" ON storage.objects FOR SELECT TO authenticated
