@@ -1,0 +1,10 @@
+V4.11.2: activity-specific push previews
+Replace and redeploy supabase/functions/send-push/index.ts in Supabase.
+No new SQL, Netlify deployment or VAPID changes required for this patch.
+All 12 existing notification kinds have specific previews. Names are included when available; private record contents are omitted. Unknown kinds retain a generic fallback. Album uploads do not currently have a notification trigger. Friendship requests are used instead of follows. Existing notification deduplication is unchanged.
+Test on two accounts with a new friend request, like, comment and trip invitation. Live delivery has not been tested.
+
+V4.11.3 (Claude review of V4.11.2)
+- send-push: restored the secret-key fallback. V4.11.2 only read SUPABASE_SERVICE_ROLE_KEY, which newer Supabase projects do not have, so pushes could fail with an auth error. Redeploy index.ts.
+- Sign out: if notifications cannot be turned off for the device, it now asks whether to sign out anyway instead of blocking sign out.
+- Tested: V4.11.1 SQL (twice), organizer-only trip edits, members blocked from editing trip details, push provider allowlist, device takeover blocked, Turn on / Turn off, Edit trip.

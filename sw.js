@@ -1,5 +1,5 @@
 // Catching Flights PWA: keep the app shell available offline without caching private API data.
-const CACHE = 'cf-v4105-postcard-counts';
+const CACHE = 'cf-v4113-push';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './fonts/lora-latin-wght-normal.woff2', './fonts/lora-latin-wght-italic.woff2', './fonts/dm-serif-display-latin-400-normal.woff2', './fonts/dm-serif-display-latin-400-italic.woff2', './fonts/parisienne-latin-400-normal.woff2'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -15,4 +15,23 @@ self.addEventListener('fetch', event => {
   } else {
     event.respondWith(fetch(req).catch(() => caches.match(req)));
   }
+});
+
+// Push notifications: show what the sender passes, and open the app at the right page when tapped.
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'Catching Flights', {
+    body: d.body || 'You have new activity', icon: './icons/icon-192.png', badge: './icons/icon-192.png',
+    tag: d.tag || undefined, data: { url: d.url || './#notifications' }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || './#notifications', self.registration.scope).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const open = list.find(c => c.url.startsWith(self.registration.scope));
+    if (open) return open.focus().then(c => (c && 'navigate' in c ? c.navigate(url) : c)).catch(() => self.clients.openWindow(url));
+    return self.clients.openWindow(url);
+  }));
 });
