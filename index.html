@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catching Flights</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v2.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v2.png">
 <meta name="theme-color" content="#F9EEF1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -784,6 +785,7 @@ main{max-width:1180px;padding:80px max(18px,env(safe-area-inset-right)) 70px max
 @media(min-width:900px){main{padding:88px 44px 70px}}
 .cf-topbar{position:fixed;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;z-index:31;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .cf-topbar>*{pointer-events:auto}
+.cf-icon-note{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}.cf-icon-steps{margin:8px 0 6px;padding-left:20px;display:grid;gap:3px}.cf-icon-note img{width:56px;height:56px;border-radius:13px;flex:none;box-shadow:0 2px 8px rgba(80,40,60,.15)}
 .cf-topback{display:flex;align-items:center;gap:6px;min-height:46px;margin-left:8px;margin-right:auto;padding:9px 16px 9px 12px;border:1px solid var(--surface-border,var(--line));border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .cf-topback[hidden]{display:none}.cf-topback svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:560px){body.cf-in-trip .cf-topbrand{display:none}}
@@ -969,6 +971,36 @@ body.cf-avatar-busy .cf-me-face{opacity:.55}
 <style id="cf-plan-create-style">
 .cf-plan-create h2{font-family:var(--display);font-size:clamp(2rem,5vw,3rem);margin:5px 0 8px}.cf-plan-preview{height:clamp(190px,32vw,290px);border-radius:22px;overflow:hidden;position:relative;margin:20px 0 12px;background:var(--surface)}.cf-plan-preview img{width:100%;height:100%;object-fit:cover}.cf-plan-preview:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(15,19,28,.6));pointer-events:none}.cf-plan-preview-text{position:absolute;bottom:20px;left:22px;right:18px;z-index:1;color:white;display:flex;flex-direction:column;gap:5px}.cf-plan-preview-text span{font-size:10px;letter-spacing:.2em}.cf-plan-preview-text strong{font-family:var(--display);font-size:clamp(24px,5vw,38px);font-weight:400}.cf-plan-photo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}.cf-plan-options{display:flex;gap:9px;overflow-x:auto;margin-bottom:6px}.cf-plan-option{flex:0 0 86px;height:67px;border:2px solid transparent;border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:transparent}.cf-plan-option.selected{border-color:var(--accent)}.cf-plan-option img{width:100%;height:100%;object-fit:cover}.cf-plan-create .field{min-width:0}.cf-plan-create input,.cf-plan-create select{font-size:16px}
 </style>
+<style id="cf-release-polish">
+/* Theme-aware finishing layer; no layout or data-model replacement. */
+.sheet { overscroll-behavior: contain; max-height: 92vh; max-height: 92dvh; }
+.sheet .actions { gap: 10px; }
+.cf-join .cf-group-cover { min-height: 190px; border-radius: 20px; }
+.cf-join-from { padding: 10px 0; }
+#cf-link-box input { width: 100%; min-width: 0; font-size: 16px; }
+#cf-link-box .row { gap: 10px !important; }
+#cf-link-status, #cf-join-status { overflow-wrap: anywhere; }
+.cf-thread { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cf-thread:last-child { border-bottom: 0; }
+.cf-cmt-meta { flex-wrap: wrap; gap: 8px 14px; }
+.cf-cmt-link, .cf-cmt-more { min-height: 32px; }
+.cf-cmt-like { min-width: 44px; min-height: 44px; justify-content: center; }
+.cf-cmt-like svg { width: 18px; height: 18px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .65; }
+.cf-action-status { font-size: 12px; color: var(--ink); margin: 4px 0; }
+@media (prefers-reduced-motion: no-preference) {
+ .btn, .photo, .cf-cmt-like, .cf-link-cta { transition: transform .18s ease, background-color .18s ease, opacity .18s ease; }
+ .btn:active:not(:disabled), .photo:active, .cf-cmt-like:active:not(:disabled) { transform: scale(.97); }
+ .cf-replies:not([hidden]), #cf-link-box > .row { animation: cfSoftReveal .24s ease both; }
+ .cf-cmt-like.on svg { animation: cfHeart .28s ease both; }
+ @keyframes cfSoftReveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+ @keyframes cfHeart { 0%,100% { transform: scale(1); } 45% { transform: scale(1.2); } }
+}
+@media (hover:hover) and (pointer:fine) { .btn:hover:not(:disabled), .photo:hover { filter: brightness(1.035); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@media (max-width: 420px) { .cf-join .actions > .btn { flex: 1 1 auto; } .cf-replies { margin-left: 24px; } }
+</style>
 </head>
 <body>
 <header class="cf-topbar"><button type="button" class="cf-menu-toggle" id="cf-menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="cf-drawer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><button type="button" class="cf-topback" id="cf-topback" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All trips</span></button><span class="cf-topright"><a id="cf-bell" class="cf-bell" href="#notifications" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="cf-bell-badge" id="cf-bell-badge" hidden></span></a><span class="cf-topbrand">Catching <em>Flights.</em> <span>✦</span></span></span></header>
@@ -1008,6 +1040,9 @@ body.cf-avatar-busy .cf-me-face{opacity:.55}
 <script>
 (function () {
 "use strict";
+// New app icon (V4.13). Checked before anything else saves to this device: an app that already had saved
+// data was installed before the new icon, so it gets a one-time note. A freshly added app has empty storage.
+try { if (!localStorage.getItem("cf-icon-v2")) localStorage.setItem("cf-icon-v2", localStorage.length > 0 ? "show" : "done"); } catch (e) {}
 
 /* ---------- helpers ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -1229,6 +1264,16 @@ function cfFundQueue() {
 /* ---------- Push notifications on this phone ---------- */
 const PUSH = { state: "unknown", busy: false, error: "", checked: false, saved: false };
 function cfPushKey() { return (window.CF_CONFIG && window.CF_CONFIG.pushKey) || ""; }
+// One-time note for iPhone/iPad home screen apps: iOS never updates the icon, so explain how to get the new one.
+function cfIconNote() {
+  let st = ""; try { st = localStorage.getItem("cf-icon-v2") || ""; } catch (e) {}
+  if (st !== "show" || !cfIsIOS() || !cfIsStandalone()) return "";
+  return `<div class="panel cf-icon-note"><img src="icons/icon-192-v2.png" alt="" width="56" height="56"><div class="grow"><strong>Catching Flights has a new icon</strong>
+    <div class="small muted">Your iPhone keeps the old one until you add the app again.</div>
+    <ol class="small cf-icon-steps"><li>Press and hold the app, then remove it.</li><li>Open ${esc(location.host)} in Safari.</li><li>Tap Share, then Add to Home Screen.</li></ol>
+    <div class="small muted">Everything is saved to your account. You’ll just sign in again with an email code.</div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="icon-note-off">Got it</button></div></div></div>`;
+}
 function cfIsIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
 function cfIsStandalone() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
 function cfPushSupported() { return !!window.CFPushShim || ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window); }
@@ -1430,7 +1475,7 @@ function render() {
   const main = $("#main");
   if (sync.mode === "connecting" || sync.mode === "loading") { main.innerHTML = '<div class="skeleton"></div><div class="skeleton" style="margin-top:16px"></div>'; return; }
   let banner = "";
-  if (sync.mode === "local") banner = '<div class="banner">Preview mode: changes stay in this window only. Open the app from its Claude link while signed in to save and sync across your devices.</div>';
+  if (sync.mode === "local") banner = '<div class="banner">Preview mode: changes stay in this window only. Sign in to save and sync across your devices.</div>';
   else if (bannerMsg) banner = `<div class="banner">${esc(bannerMsg)}</div>`;
   const back = ["passport", "money"].includes(UI.view) ? `<div class="row" style="margin-bottom:4px"><a class="btn ghost" href="#me" style="padding-left:0">${icon("back")} Me</a></div>` : UI.view === "memories" ? `<div class="row" style="margin-bottom:4px"><a class="btn ghost" href="#home" style="padding-left:0">${icon("back")} Home</a></div>` : "";
   main.innerHTML = banner + `<div class="fade-in">${back}${V[UI.view]()}</div>`;
@@ -1540,7 +1585,7 @@ V.home = function () {
   } else {
     tripHtml = `<div class="panel trip-row"><div class="thumb" style="background:var(--grad)"></div><div class="grow"><div class="eyebrow">Next trip</div><div class="muted small">No dates yet. Turn a dream into a plan.</div></div><a class="btn sm" href="#trips">Plan</a></div>`;
   }
-  return `${cfIsStandalone() ? cfPushNudge() : ""}
+  return `${cfIconNote()}${cfIsStandalone() ? cfPushNudge() : ""}
   <section class="cf-home-hero cf-v4-hero">
     <img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=2200&q=85" alt="Whitewashed Mediterranean buildings overlooking the sea" loading="eager">
     <span class="cf-v4-edition">THE PERSONAL ATLAS <span>✦</span> VOL. 01</span>
@@ -3158,6 +3203,7 @@ const ACT = {
   },
   "new-trip": () => cfNewTripForm(),
   "open-trip": (el) => { UI.tripTab = null; UI.tripId = el.dataset.id; GS.open = null; if (location.hash !== "#trips") location.hash = "trips"; else { render(); window.scrollTo(0, 0); } },
+  "icon-note-off": () => { try { localStorage.setItem("cf-icon-v2", "done"); } catch (e) {} render(); },
   "close-trip": () => { UI.tripId = null; render(); },
   "trip-invite": (el) => groupTripForm(el.dataset.id),
   "push-on": () => cfPushOn(),
@@ -3838,7 +3884,7 @@ async function cfCmtLikesLoad(scope, ids) {
   if (!sb || !ids.length || CMT.noLikes[scope]) return;
   for (let i = 0; i < ids.length; i += 100) {
     const part = ids.slice(i, i + 100), r = await sb.from(CMT_LIKE_TABLE[scope]).select('comment_id,user_id').in('comment_id', part);
-    if (r.error) { CMT.noLikes[scope] = true; return; }
+    if (r.error) { if (/42P01|PGRST205/.test(r.error.code || "")) CMT.noLikes[scope] = true; return; }
     part.forEach((id) => { CMT.likes[scope][id] = []; });
     (r.data || []).forEach((l) => CMT.likes[scope][l.comment_id].push(l.user_id));
   }
@@ -3880,10 +3926,19 @@ async function cfCmtLike(b) {
   const on = list.includes(me), paint = () => { const n = list.length, now = list.includes(me); b.classList.toggle('on', now); b.setAttribute('aria-pressed', String(now)); b.querySelector('span').textContent = n || ''; b.setAttribute('aria-label', `${now ? 'Unlike' : 'Like'} comment${n ? `, ${n} ${n === 1 ? 'like' : 'likes'}` : ''}`); };
   if (on) list.splice(list.indexOf(me), 1); else list.push(me);
   paint(); b.disabled = true;
-  const t = sb.from(CMT_LIKE_TABLE[scope]);
-  const r = on ? await t.delete().eq('comment_id', id).eq('user_id', me) : await t.insert({ comment_id: id });
-  b.disabled = false;
-  if (r.error && !/duplicate/i.test(r.error.message || '')) { if (on) list.push(me); else list.splice(list.indexOf(me), 1); paint(); }
+  const thread = b.closest('.cf-thread');
+  try {
+    const t = sb.from(CMT_LIKE_TABLE[scope]);
+    const r = on ? await t.delete().eq('comment_id', id).eq('user_id', me).select('comment_id') : await t.insert({ comment_id: id });
+    if (r.error && !( !on && r.error.code === '23505')) throw r.error;
+    if (on && !r.data?.length) throw new Error('Could not confirm removal. Refresh and try again.');
+    thread?.querySelector('.cf-action-status')?.remove();
+  } catch (err) {
+    if (on && !list.includes(me)) list.push(me);
+    if (!on && list.includes(me)) list.splice(list.indexOf(me), 1);
+    paint();
+    if (thread) { let status = thread.querySelector('.cf-action-status'); if (!status) { status = document.createElement('p'); status.className = 'cf-action-status'; status.setAttribute('role', 'status'); thread.append(status); } status.textContent = 'Could not update your like. Please try again.'; }
+  } finally { b.disabled = false; }
 }
 function cfReplyChip() { return `<div class="cf-replying" hidden><span>Replying to <b class="cf-replying-n"></b></span><button type="button" class="cf-cmt-link" data-cmt="cancel" aria-label="Cancel reply">Cancel</button></div><input type="hidden" name="parent" value="">`; }
 function cfCmtReset(f) {
@@ -4120,7 +4175,7 @@ async function cfTripLinkSheet(t, fresh) {
     <div id="cf-link-box"><p class="small muted">Getting your link…</p></div><p id="cf-link-status" class="small" role="status"></p>
     <div class="actions"><button type="button" class="btn" data-act="close-modal">Done</button></div></div>`);
   const r = await sbSocial().rpc('cf_trip_link', { p_trip: t.id, p_new: !!fresh });
-  const box = document.getElementById('cf-link-box'); if (!box) return;
+  const box = document.getElementById('cf-link-box'); if (!box || box.closest('#cf-link-sheet')?.dataset.id !== t.id) return;
   if (r.error) { box.innerHTML = `<p class="small">${esc(cfLinkNeedsUpdate(r.error) ? 'Invite links need the V4.13 database update in Supabase first.' : (r.error.message || 'Could not make a link.'))}</p>`; return; }
   const url = cfJoinUrl(r.data);
   box.innerHTML = `<label class="field">Invite link<input readonly value="${esc(url)}" id="cf-link-url" onfocus="this.select()"></label>
@@ -4660,7 +4715,7 @@ document.addEventListener('click',async e=>{
   if(a==='delete-comment'){if(!confirm('Delete this comment?'))return;await socialMutation(async()=>{const r=await sbSocial().from('cf_postcard_comments').delete().eq('id',id).select('id');await socialCheck(r);if(!r.data||!r.data.length)throw Error('You can only delete your own comments or comments on your postcards. If this is your postcard, run the V4.4.3 database update in Supabase.');await socialComments(b.dataset.post);});return;}
   if(a==='copy-profile'){const url=cfMyProfileUrl();if(!url)return;try{await navigator.clipboard.writeText(url);b.textContent='Link copied';}catch(err){prompt('Copy your profile link:',url);}return;}
   if(a==='profile-tab'){SS.profileTab=b.dataset.tab;render();return;}
-  if(a==='profile'){const p=SS.people[id];if(!p)return;SS.profileTab=b.dataset.ptab||'reviews';if(document.querySelector('#modal-root .modal'))closeModal();SS.profile=p;SS.tab='explore';if(p.username){location.hash='u/'+encodeURIComponent(p.username);}else{location.hash='postcards';render();}return;}
+  if(a==='profile'){const p=SS.people[id];if(!p)return;SS.profileTab=b.dataset.ptab||'reviews';if(document.querySelector('#modal-root .sheet'))closeModal();SS.profile=p;SS.tab='explore';if(p.username){location.hash='u/'+encodeURIComponent(p.username);}else{location.hash='postcards';render();}return;}
   if(a==='request')return socialMutation(async()=>{await socialCheck(await sbSocial().from('friendships').insert({addressee:id}));});
   if(a==='accept')return socialMutation(async()=>{const f=socialRelation(id);if(!f||f.addressee!==mySocialId())return;await socialCheck(await sbSocial().from('friendships').update({status:'accepted'}).eq('requester',f.requester).eq('addressee',f.addressee).eq('status','pending'));});
   if(a==='remove'){if(!confirm('Remove this friendship or request?'))return;return socialMutation(async()=>{const f=socialRelation(id);if(f)await socialCheck(await sbSocial().from('friendships').delete().eq('requester',f.requester).eq('addressee',f.addressee));});}
