@@ -1,4 +1,6 @@
-/* Catching Flights: sign-in and storage on Supabase. */
+/* Catching Flights: sign-in and storage on Supabase.
+   Presents the same small interface the app already uses (window.claude.use),
+   so the app code stays the same. */
 (function () {
   "use strict";
   const cfg = window.CF_CONFIG;
@@ -17,7 +19,7 @@
         #cf-auth { position: fixed; inset: 0; z-index: 60; overflow: auto; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
           background: linear-gradient(180deg, #FFD9BF 0%, #FAD0DA 34%, #D9D0F4 66%, #C4E0F3 100%); color: #2E2A3B; font-family: "Lora", Georgia, serif; }
         #cf-auth .wrap { width: min(380px, 100%); text-align: center; }
-        #cf-auth img { display: block; margin: 0 auto; width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 12px 30px rgba(90, 80, 130, .22); border: 2px solid rgba(255,255,255,.8); }
+        #cf-auth img { display: block; margin: 0 auto 4px; width: 70px; height: auto; filter: drop-shadow(0 10px 18px rgba(110, 62, 78, .22)); }
         #cf-auth h1 { font-family: "DM Serif Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(40px, 11vw, 52px); line-height: 1.05; margin: 18px 0 0; }
         #cf-auth .card { margin-top: 28px; background: rgba(255, 255, 255, .7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.85); color: #2E2A3B; border-radius: 28px; padding: 26px 22px 22px; text-align: left; box-shadow: 0 20px 50px rgba(90, 80, 130, .18); }
         #cf-auth .card p { margin: 0 0 16px; font-size: 16px; color: #5A5466; }
@@ -34,7 +36,7 @@
     }
     let el = $("#cf-auth"); if (!el) { el = document.createElement("div"); el.id = "cf-auth"; document.body.appendChild(el); }
     el.innerHTML = `<div class="wrap">
-      <img src="icons/icon-192-v2.png" alt="">
+      <img src="icons/logo-window.png" alt="" width="70" height="107">
       <h1>Catching Flights</h1>
       <div class="card">
         ${step === "code" ? `
