@@ -24,8 +24,10 @@ function message(kind: string, who: string) {
     friend_accepted: `${who} accepted your friend request.`,
     trip_invite: `${who} invited you to a group trip.`,
     trip_rsvp: `${who} updated their RSVP.`,
+    trip_joined: `${who} joined your group trip from your invite link.`,
     trip_comment: `${who} commented on your group trip.`,
     trip_plan: `${who} added to your group trip plan.`,
+    comment_reply: `${who} replied to your comment.`,
     friend_review: `${who} shared a travel review.`,
     goal_invite: `${who} invited you to a shared savings goal.`,
     goal_milestone: "Your shared savings goal reached a milestone.",
@@ -49,6 +51,8 @@ Deno.serve(async (req) => {
   const event = await req.json().catch(() => null);
   const n = event?.record;
   if (event?.type !== "INSERT" || event?.table !== "cf_notifications" || !n?.user_id) return reply(200, { skipped: true });
+  // Comment likes only show inside the app, so phones don't buzz for every heart.
+  if (n.kind === "comment_like") return reply(200, { skipped: true });
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, serverKey(), { auth: { persistSession: false } });
   const [subs, actor] = await Promise.all([
@@ -60,7 +64,7 @@ Deno.serve(async (req) => {
 
   const a = actor.data as { display_name?: string; username?: string } | null;
   const who = clip(a?.display_name || (a?.username ? "@" + a.username : "Someone"), 40);
-  const m = message(n.kind, who);
+  const m = message(n.kind === "trip_rsvp" && n.data?.joined ? "trip_joined" : n.kind, who);
   const payload = JSON.stringify({ ...m, tag: `${n.kind}:${n.ref_id || n.id}` });
 
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);

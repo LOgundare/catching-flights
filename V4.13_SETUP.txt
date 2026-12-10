@@ -1,0 +1,9 @@
+Catching Flights V4.13: trip invite links, likes on comments, cleanup
+
+1. If you haven't yet, run database/history/V4.12_PROFILE_PHOTOS_AND_REPLIES.sql.
+2. Run database/V4.13_INVITE_LINKS_AND_COMMENT_LIKES.sql in the Supabase SQL editor (safe to run more than once).
+3. Replace the push-send edge function code with supabase/functions/send-push/index.ts and deploy. Keep JWT verification off.
+4. Upload this folder to the test branch.
+
+Old .sql and .txt files now live in database/history. The site no longer serves them (see netlify.toml),
+so the copies at the top of your GitHub repo can be deleted whenever it's convenient.

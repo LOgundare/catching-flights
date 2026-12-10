@@ -1,3 +1,233 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+
+# Project notes, database scripts and function source are for setup, not for visitors.
+[[redirects]]
+  from = "/database/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/supabase/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/FINAL_DATABASE_MIGRATION.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/FINAL_DEPLOYMENT_README.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/FRIEND_REQUEST_FIX.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/PROFILES_FOR_EVERYONE.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/PROFILE_CREATE_FIX.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/PROFILE_SETTINGS_MIGRATION.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README_V4.1.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/RELEASE_NOTES_V4.3.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/REVIEW_NOTES.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/SETUP_SUPABASE.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.10.1_REVIEW_AND_TESTING.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.10.2_REVIEW_PRIVACY.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.10.2_TESTING.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.10.3_FRIEND_ONLY_REVIEWS.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.10.3_TESTING.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.10.5_NOTES.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.10_FRIEND_REVIEWS.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.10_NOTES.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.11.1_SECURITY_AND_TRIP_EDIT.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.11.3_SECURITY_CLEANUP.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.11_PUSH_NOTIFICATIONS.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.11_SETUP.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.12_PROFILE_PHOTOS_AND_REPLIES.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.3.5_DEPLOYMENT.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.4.1_DEPLOYMENT.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.4.2_BRANCH_TESTING.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.4.3_DATABASE_UPDATE.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.5_NOTIFICATIONS.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.7_DEPLOYMENT.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.7_GROUP_TRIPS.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.7_TRIP_PHOTOS_NOTES.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.8_RSVP_MIGRATION.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.8_TEST_NOTES.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.9_ALBUM_AND_DELETE_FIX.sql"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/V4.9_TEST_README.txt"
+  to = "/404"
+  status = 404
+  force = true
+
