@@ -50,6 +50,7 @@
           </form>`
         : `
           <form id="cf-email-form">
+            ${/^#join\//.test(location.hash) ? `<p><strong>You've been invited on a trip.</strong> Sign in or create an account to see it.</p>` : ""}
             <p>Enter your email. No password needed.</p>
             <label for="cf-email">Email</label>
             <input id="cf-email" name="email" type="text" inputmode="email" autocapitalize="none" autocorrect="off" autocomplete="email" required placeholder="you@example.com">

@@ -1,0 +1,39 @@
+Catching Flights V4.11 (built on V4.10.5)
+
+What's new
+- One Trips page for solo and group trips. "Plan a trip" asks Just me or With friends. Solo trips have "Invite people".
+- Plan together is gone from the menu. Shared savings goals are in Money, under "Saving with friends".
+- Group trips can be your "Save for this" target. Set your share on the group trip.
+- Push notifications on phones and computers that turn them on (Notifications page, and a one-time prompt on Home in the installed app).
+
+SETUP FOR PUSH NOTIFICATIONS (one time, about 10 minutes)
+The keys for steps 3 and 4 are in the chat, not in this zip. Never put the private key in any app file or on GitHub.
+
+1. Supabase > SQL Editor: run V4.11_PUSH_NOTIFICATIONS.sql.
+2. Supabase > Edge Functions > Deploy a new function > Via Editor.
+   Name it: send-push
+   Replace the sample code with everything in supabase/functions/send-push/index.ts, then Deploy.
+   In the function's settings, turn OFF "Verify JWT" / "Enforce JWT verification" and save.
+   (The webhook proves itself with its own secret instead.)
+3. Supabase > Edge Functions > Secrets: add these four.
+   VAPID_PUBLIC_KEY   (from the chat; it is also in config.js)
+   VAPID_PRIVATE_KEY  (from the chat)
+   VAPID_SUBJECT      mailto: followed by your email, for example mailto:you@example.com
+   CF_PUSH_SECRET     (from the chat)
+4. Supabase > Database > Webhooks (under Integrations; enable it if asked) > Create a new hook.
+   Name: push-on-notification
+   Table: cf_notifications    Events: Insert
+   Type of webhook: Supabase Edge Functions    Function: send-push    Method: POST
+   HTTP Headers: add  x-cf-push-secret  with the CF_PUSH_SECRET value
+   Create.
+5. Upload this version to the test branch. On your phone, open Catching Flights from the Home Screen,
+   go to Notifications and tap Turn on. Then have a friend like a postcard or send a request.
+
+Notes
+- iPhone: notifications only work in the app opened from the Home Screen (iOS 16.4 or later), not in Safari.
+- If someone taps Don't Allow, they have to turn it back on in iPhone Settings > Notifications > Catching Flights.
+- Sending happens on Supabase, so it uses no Netlify credits.
+
+Tested against a local copy of the database: turning notifications on and off saves and removes the phone,
+the sender only accepts the webhook secret, sends an encrypted push, and forgets phones that turned
+notifications off. Group trip shares, Save for this on a group trip, and creating a group trip from Plan a trip.
