@@ -1,6 +1,4 @@
-/* Catching Flights: sign-in and storage on Supabase.
-   Presents the same small interface the app already uses (window.claude.use),
-   so the app code stays the same. */
+/* Catching Flights: sign-in and storage on Supabase. */
 (function () {
   "use strict";
   const cfg = window.CF_CONFIG;
@@ -36,7 +34,7 @@
     }
     let el = $("#cf-auth"); if (!el) { el = document.createElement("div"); el.id = "cf-auth"; document.body.appendChild(el); }
     el.innerHTML = `<div class="wrap">
-      <img src="icons/icon-192.png" alt="">
+      <img src="icons/icon-192-v2.png" alt="">
       <h1>Catching Flights</h1>
       <div class="card">
         ${step === "code" ? `
