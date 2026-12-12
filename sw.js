@@ -1,6 +1,6 @@
 // Catching Flights PWA: keep the app shell available offline without caching private API data.
-const CACHE = 'cf-v4132-icon3';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/favicon-32-v3.png', './icons/logo-window.png', './icons/icon-192-v3.png', './icons/icon-512-v3.png', './icons/apple-touch-icon-v3.png', './fonts/lora-latin-wght-normal.woff2', './fonts/lora-latin-wght-italic.woff2', './fonts/dm-serif-display-latin-400-normal.woff2', './fonts/dm-serif-display-latin-400-italic.woff2', './fonts/parisienne-latin-400-normal.woff2'];
+const CACHE = 'cf-v4132-icon4';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/favicon-32-v4.png', './icons/logo-window.png', './icons/icon-192-v4.png', './icons/icon-512-v4.png', './icons/apple-touch-icon-v4.png', './fonts/lora-latin-wght-normal.woff2', './fonts/lora-latin-wght-italic.woff2', './fonts/dm-serif-display-latin-400-normal.woff2', './fonts/dm-serif-display-latin-400-italic.woff2', './fonts/parisienne-latin-400-normal.woff2'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -22,7 +22,7 @@ self.addEventListener('push', event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
   event.waitUntil(self.registration.showNotification(d.title || 'Catching Flights', {
-    body: d.body || 'You have new activity', icon: './icons/icon-192-v3.png', badge: './icons/icon-192-v3.png',
+    body: d.body || 'You have new activity', icon: './icons/icon-192-v4.png', badge: './icons/icon-192-v4.png',
     tag: d.tag || undefined, data: { url: d.url || './#notifications' }
   }));
 });

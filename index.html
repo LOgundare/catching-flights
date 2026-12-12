@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catching Flights</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-v3.png">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v3.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v3.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v4.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v4.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v4.png">
 <meta name="theme-color" content="#F9EEF1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1268,7 +1268,7 @@ function cfPushKey() { return (window.CF_CONFIG && window.CF_CONFIG.pushKey) || 
 function cfIconNote() {
   let st = ""; try { st = localStorage.getItem("cf-icon-v2") || ""; } catch (e) {}
   if (st !== "show" || !cfIsIOS() || !cfIsStandalone()) return "";
-  return `<div class="panel cf-icon-note"><img src="icons/icon-192-v3.png" alt="" width="56" height="56"><div class="grow"><strong>Catching Flights has a new icon</strong>
+  return `<div class="panel cf-icon-note"><img src="icons/icon-192-v4.png" alt="" width="56" height="56"><div class="grow"><strong>Catching Flights has a new icon</strong>
     <div class="small muted">Your iPhone keeps the old one until you add the app again.</div>
     <ol class="small cf-icon-steps"><li>Press and hold the app, then remove it.</li><li>Open ${esc(location.host)} in Safari.</li><li>Tap Share, then Add to Home Screen.</li></ol>
     <div class="small muted">Everything is saved to your account. You’ll just sign in again with an email code.</div>
