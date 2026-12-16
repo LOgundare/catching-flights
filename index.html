@@ -397,6 +397,9 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="search"], input:not([type]), select, textarea {
   width: 100%; border: 1px solid var(--line); background: var(--field); border-radius: var(--r-sm); padding: 11px 13px; font-size: 16px; color: var(--ink); min-height: 44px;
 }
+/* iPad/iPhone: date and time boxes have a built-in minimum width and spill out of their column. Let them shrink like other fields. */
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; line-height: 1.25; }
+input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 ::placeholder { color: var(--muted); opacity: .75; }
 textarea { min-height: 84px; resize: vertical; }
 .money-in { position: relative; }
@@ -785,6 +788,8 @@ main{max-width:1180px;padding:80px max(18px,env(safe-area-inset-right)) 70px max
 @media(min-width:900px){main{padding:88px 44px 70px}}
 .cf-topbar{position:fixed;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;z-index:31;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .cf-topbar>*{pointer-events:auto}
+.cf-topbar::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(104px + env(safe-area-inset-top));background:linear-gradient(to bottom,var(--page-bg,#f5f0e9) 58%,transparent);opacity:0;transition:opacity .2s ease;pointer-events:none;z-index:-1}
+body.cf-scrolled .cf-topbar::before{opacity:.97}
 .cf-icon-note{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}.cf-icon-steps{margin:8px 0 6px;padding-left:20px;display:grid;gap:3px}.cf-icon-note img{width:56px;height:56px;border-radius:13px;flex:none;box-shadow:0 2px 8px rgba(80,40,60,.15)}
 .cf-topback{display:flex;align-items:center;gap:6px;min-height:46px;margin-left:8px;margin-right:auto;padding:9px 16px 9px 12px;border:1px solid var(--surface-border,var(--line));border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .cf-topback[hidden]{display:none}.cf-topback svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -1459,6 +1464,8 @@ function skinSheet() {
 
 /* ---------- render ---------- */
 // "All trips" sits in the top bar whenever a solo or group trip is open, so it stays on screen while scrolling.
+// Once you scroll, a soft fade sits behind the floating top buttons so page content doesn't clash with them.
+window.addEventListener("scroll", () => { document.body.classList.toggle("cf-scrolled", window.scrollY > 8); }, { passive: true });
 function cfTopBack() {
   const b = document.getElementById("cf-topback"); if (!b) return;
   const inTrip = UI.view === "trips" && !!(UI.tripId || (GS.open && GS.trips.some((t) => t.id === GS.open)));
@@ -2841,16 +2848,16 @@ function entryFor(country, byMonth) {
   const [code, days] = best.v;
   const via = best.tie && mine.length > 1 ? "either passport" : `your ${PASSPORT_LABEL[best.p]} passport`;
   const dayTxt = days ? `up to ${days} days` : "";
-  if (code === 0) return { cat: "free", text: "Visa-free", detail: `${dayTxt ? dayTxt[0].toUpperCase() + dayTxt.slice(1) + " with " : "With "}${via}.${VISA_NOTES[row.iso] && best.p === "CA" ? " " + VISA_NOTES[row.iso] : ""}`, row, passport: best.p };
+  if (code === 0) return { cat: "free", text: "Visa-free", detail: `${dayTxt ? dayTxt[0].toUpperCase() + dayTxt.slice(1) + " with " : "With "}${via}.${VISA_NOTES[row.iso] && best.p === "CA" ? " " + VISA_NOTES[row.iso] : ""}`, row, passport: best.p, tie: !!(best.tie && mine.length > 1) };
   if (code === 2) {
     const doc = docCovering(row, byMonth);
-    return { cat: "free", text: doc ? "ETA on file" : "Visa-free with an ETA", detail: doc ? `Covered by your ${row.name} ETA${doc.expires ? " until " + fmtMonth(doc.expires) : ""}, on ${via}.` : `Apply online for a quick travel authorization first${dayTxt ? ", then stay " + dayTxt : ""}. Use ${via}.`, row, passport: best.p, eta: true, covered: !!doc };
+    return { cat: "free", text: doc ? "ETA on file" : "Visa-free with an ETA", detail: doc ? `Covered by your ${row.name} ETA${doc.expires ? " until " + fmtMonth(doc.expires) : ""}, on ${via}.` : `Apply online for a quick travel authorization first${dayTxt ? ", then stay " + dayTxt : ""}. Use ${via}.`, row, passport: best.p, tie: !!(best.tie && mine.length > 1), eta: true, covered: !!doc };
   }
-  if (code === 1) return { cat: "arrival", text: "Visa on arrival", detail: `Get it at the airport${dayTxt ? ", " + dayTxt : ""}. Use ${via}.`, row, passport: best.p };
+  if (code === 1) return { cat: "arrival", text: "Visa on arrival", detail: `Get it at the airport${dayTxt ? ", " + dayTxt : ""}. Use ${via}.`, row, passport: best.p, tie: !!(best.tie && mine.length > 1) };
   const doc = docCovering(row, byMonth);
   if (doc) return { cat: "free", text: "Visa on file", detail: `Covered by your ${row.name} visa${doc.expires ? " until " + fmtMonth(doc.expires) : ""}.`, row, covered: true };
-  if (code === 3) return { cat: "apply", text: "eVisa online", detail: `Apply online before you go. Use ${via}.`, row, passport: best.p };
-  if (code === 4) return { cat: "apply", text: "Visa needed", detail: `Apply through the embassy or visa centre before you go. Use ${via}.`, row, passport: best.p };
+  if (code === 3) return { cat: "apply", text: "eVisa online", detail: `Apply online before you go. Use ${via}.`, row, passport: best.p, tie: !!(best.tie && mine.length > 1) };
+  if (code === 4) return { cat: "apply", text: "Visa needed", detail: `Apply through the embassy or visa centre before you go. Use ${via}.`, row, passport: best.p, tie: !!(best.tie && mine.length > 1) };
   return { cat: "none", text: "No entry", detail: "Entry isn't currently allowed for your passports.", row };
 }
 function entryLink(row) {
@@ -2878,13 +2885,24 @@ function tripDocChecks(t) {
   const e = entryFor(t.country, endM || undefined);
   if (e && e.eta && !e.covered) out.push(`You'll need an ETA for ${e.row.name} before you fly.`);
   if (e && e.cat === "apply") out.push(`${e.text} for ${e.row.name}. Start early; processing can take weeks.`);
-  (S.prefs.docs || []).filter((d) => d.kind === "Passport" && d.expires).forEach((d) => {
-    if (!t.end && !t.start) return;
-    const end = parseDate(t.end || t.start); const [y, mo] = d.expires.split("-").map(Number);
-    const exp = new Date(y, mo, 0);
-    const months = (exp - end) / (86400000 * 30.44);
-    if (months < 6) out.push(`Your ${d.country} passport expires ${fmtMonth(d.expires)}, less than 6 months after this trip. Many countries refuse entry with under 6 months left.`);
-  });
+  // Passport expiry: only the passport you'd actually travel on matters.
+  // A trip to a country you're a citizen of needs no warning; abroad, check the passport the app recommends,
+  // and if either passport works, only warn when none of them has 6 months left.
+  if ((t.end || t.start) && !(e && e.cat === "home")) {
+    const end = parseDate(t.end || t.start);
+    const monthsLeft = (d) => { const [y, mo] = d.expires.split("-").map(Number); return (new Date(y, mo, 0) - end) / (86400000 * 30.44); };
+    const held = S.prefs.passports || [];
+    const pdocs = (S.prefs.docs || []).filter((d) => d.kind === "Passport" && d.expires);
+    let use = pdocs;
+    if (e && e.passport && !e.tie) use = pdocs.filter((d) => !d.passport || d.passport === e.passport);
+    else if (e && e.passport && e.tie) {
+      const fine = held.some((p) => { const d = pdocs.find((x) => x.passport === p); return !d || monthsLeft(d) >= 6; });
+      if (fine) use = [];
+    }
+    use.forEach((d) => {
+      if (monthsLeft(d) < 6) out.push(`Your ${d.country} passport expires ${fmtMonth(d.expires)}, less than 6 months after this trip. Many countries refuse entry with under 6 months left.`);
+    });
+  }
   (S.prefs.docs || []).filter((d) => (d.kind === "ETA" || d.kind === "Visa") && d.expires && visaRow(d.country) === (e && e.row)).forEach((d) => {
     if (endM && d.expires < endM) out.push(`Your ${d.country} ${d.kind} expires ${fmtMonth(d.expires)}, before this trip ends.`);
   });
@@ -4363,11 +4381,13 @@ function notifText(n) {
     case "friend_review": return `${who} reviewed ${esc(d.place || d.country || "a place")}, one of your dream places`;
     case "goal_invite": return `${who} added you to the savings goal ${esc(d.name || "")}`;
     case "goal_milestone": return Number(d.pct) >= 100 ? `${esc(d.name || "Your goal")} is fully saved: ${fmt(Number(d.total || 0))} of ${fmt(Number(d.target || 0))}` : `${esc(d.name || "Your goal")} is ${Number(d.pct)}% saved, ${fmt(Number(d.total || 0))} of ${fmt(Number(d.target || 0))}`;
+    case "nudge": return esc(d.text || "Ready for your next adventure?");
     default: return "New activity";
   }
 }
-function notifIcon(kind) { return ({ postcard_like: icon("heart"), postcard_comment: icon("chat"), postcard_direct: icon("postcards"), friend_request: icon("together"), friend_accepted: icon("together"), trip_invite: icon("plane"), trip_rsvp: icon("plane"), trip_comment: icon("chat"), comment_reply: icon("chat"), comment_like: icon("heart"), trip_plan: icon("plane"), friend_review: icon("dreams") })[kind] || icon("money"); }
+function notifIcon(kind) { return ({ postcard_like: icon("heart"), postcard_comment: icon("chat"), postcard_direct: icon("postcards"), friend_request: icon("together"), friend_accepted: icon("together"), trip_invite: icon("plane"), trip_rsvp: icon("plane"), trip_comment: icon("chat"), comment_reply: icon("chat"), comment_like: icon("heart"), trip_plan: icon("plane"), friend_review: icon("dreams"), nudge: icon("plane") })[kind] || icon("money"); }
 function notifLink(n) {
+  if (n.kind === "nudge") return { hash: "trips" };
   if (n.kind === "comment_like") return n.data && n.data.on === "trip" ? { hash: "together", gtab: "trips", ref: n.ref_id } : { hash: "postcards", tab: "mine", post: n.ref_id };
   if (n.kind === "comment_reply") return n.data && n.data.on === "trip" ? { hash: "together", gtab: "trips", ref: n.ref_id, expand: true } : { hash: "postcards", tab: "mine", post: n.ref_id, expand: true };
   if (n.kind === "postcard_direct") return { hash: "postcards", tab: "inbox" };
